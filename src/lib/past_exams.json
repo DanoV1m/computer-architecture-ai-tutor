@@ -1,0 +1,332 @@
+[
+  {
+    "question": "5\nא\nב\nג\nד\nה\nו",
+    "options": null,
+    "source": "Exam winter 2023 Term A - Solution (1).docx"
+  },
+  {
+    "question": "5\nא\nב\nג\nד\nה\nו",
+    "options": null,
+    "source": "Exam winter 2023 Term A - Solution (1).docx"
+  },
+  {
+    "question": "5\nא\nב\nג\nד\nה\nו",
+    "options": null,
+    "source": "Exam winter 2023 Term A - Solution (1).docx"
+  },
+  {
+    "question": "5\nא\nב\nג\nד\nה\nו",
+    "options": null,
+    "source": "Exam winter 2023 Term A - Solution (1).docx"
+  },
+  {
+    "question": "5\nא\nב\nג\nד\nה\nו",
+    "options": null,
+    "source": "Exam winter 2023 Term A - Solution (1).docx"
+  },
+  {
+    "question": "5\nא\nב\nג\nד\nה\nו",
+    "options": null,
+    "source": "Exam winter 2023 Term A - Solution (1).docx"
+  },
+  {
+    "question": "5\nא\nב\nג\nד\nה\nו",
+    "options": null,
+    "source": "Exam winter 2023 Term A - Solution (1).docx"
+  },
+  {
+    "question": "5\nא\nב\nג\nד\nה\nו",
+    "options": null,
+    "source": "Exam winter 2023 Term A - Solution (1).docx"
+  },
+  {
+    "question": "5\nא\nב\nג\nד\nה\nו",
+    "options": null,
+    "source": "Exam winter 2023 Term A - Solution (1).docx"
+  },
+  {
+    "question": "5\nא\nב\nג\nד\nה\nו",
+    "options": null,
+    "source": "Exam winter 2023 Term A - Solution (1).docx"
+  },
+  {
+    "question": "5\nא\nב\nג\nד\nה\nו",
+    "options": null,
+    "source": "Exam winter 2023 Term A - Solution (1).docx"
+  },
+  {
+    "question": "5\nא\nב\nג\nד\nה\nו",
+    "options": null,
+    "source": "Exam winter 2023 Term A - Solution (1).docx"
+  },
+  {
+    "question": "5\nא\nב\nג\nד\nה\nו",
+    "options": null,
+    "source": "Exam winter 2023 Term A - Solution (1).docx"
+  },
+  {
+    "question": "5\nא\nב\nג\nד\nה\nו",
+    "options": null,
+    "source": "Exam winter 2023 Term A - Solution (1).docx"
+  },
+  {
+    "question": "5\nא\nב\nג\nד\nה\nו",
+    "options": null,
+    "source": "Exam winter 2023 Term A - Solution (1).docx"
+  },
+  {
+    "question": "5\nא\nב\nג\nד\nה\nו",
+    "options": null,
+    "source": "Exam winter 2023 Term A - Solution (1).docx"
+  },
+  {
+    "question": "5\nא\nב\nג\nד\nה\nו",
+    "options": null,
+    "source": "Exam winter 2023 Term A - Solution (1).docx"
+  },
+  {
+    "question": "5\nא\nב\nג\nד\nה\nו",
+    "options": null,
+    "source": "Exam winter 2023 Term A - Solution (1).docx"
+  },
+  {
+    "question": "5\nא\nב\nג\nד\nה\nו",
+    "options": null,
+    "source": "Exam winter 2023 Term A - Solution (1).docx"
+  },
+  {
+    "question": "5\nציון:\nציון בחינה\nנתון מספר בשיטת נקודה צפה שמוגדר באופן הבא:\n7 ביטים לExponent .\n16 ביטים לשבר (Fraction).\nביט סימן אחד.\nאיזה מהמשפטים הבאים נכון?\nבפורמט זה המספר הלא מנורמל הגדול ביותר הוא  (בקרוב)  2-62\nבפורמט זה המספר הלא מנורמל הגדול ביותר הוא  (בקרוב)  2-32\nבפורמט זה המספר הלא מנורמל הגדול ביותר הוא  (בקרוב)  2-63\nבפורמט זה המספר הלא מנורמל הגדול ביותר הוא  1\nמספר לא מנורמל יכול להיות גדול מ 1\nאף תשובה אינה נכונה\nנתונים שני מעבדים CPU-A ו CPU-B עם הנתונים הבאים\nנתונים\nמחשב\nCPI\nתדר\nCPU-A\nCPI_A\nF_A\nCPU-B\nCPI_B\nF_B\nמה הוא יחס הביצועים CPU-A/CPU-B  של שני המעבדים?\nמכיוון שלא נתון מספר הפקודות עבור תכנית מסוימת לא ניתן לקבוע את יחס הביצועים\nמכיוון שלא נתון אם זה מעבד pipeline או single cycle לא ניתן לקבוע את יחס הביצועים\nיחס הביצועים הוא (F_A * CPI_B)/(F_B * CPI_A)\nיחס הביצועים הוא (F_A * CPI_A)/(F_B * CPI_B)\nיחס הביצועים (F_B * CPI_A)/(F_A * CPI_B)\nאף תשובה לא נכונה\nנתון מספר A מטיפוס float המקודד בפורמט של IEEE 754 אשר ערכו מצוין בבסיס עשרוני:\nA=19.1875\nכיצד מיוצג המספר בקידוד  של IEEE 754:\n0x41998000\n0xc0500000\n0x4199c00000000000\n0x40400000\n0x40b75c29\nאף תשובה אינה נכונה.\nנתונה הפסאודו-פקודה חדשה SCC הבאה:\nSCC $1,$2 # $1 = (bit wise NOT $1) OR $2\nלאיזה פקודות תתורגם הפקודה על ידי האסמבלר?\nNOR $1,$1,$0\nOR $1,$2,$1\nAND $1,$2,$0\nOR $1,$2,$1\nOR $1,$2,$0\nOR $1,$2,$1\nNAND $1,$2,$0\nNOR $1,$2,$1\nNOR $1,$1,$0\nAND $1,$2,$1\nאף תשובה אינה נכונה.\nנתון קטע תוכנית הבא:\n.data 0x10010020\nA:.space 7\nB:.word 0x12345678\nC:.byte 0x12\nD:.word 0x87654321\nמה הכתובת של LSB (Least Significant Byte) של המילה (word) D ?\n0x10010030\n0x10010038\n0x1001002C\n0x10010028\n0x10010034\nאף תשובה אינה נכונה.\nנתון הקוד הבינארי הבא: 0x864A_FF9C. מהי הפקודה המתאימה לקוד זה?\nlh $t2,-100($s2)\nlh $s2, -100($t2)\nlb $t2,100($s2)\nlb $t2,-100($s2)\nהפקודה איננה חוקית\nאף תשובה אינה נכונה.\nנתון שבכתובת  0x8000_0000 נמצאת הפקודה beq $2, $3, L1.  התווית L1 מייצגת את הכתובת 0x7FFF_0000 . מהי פקודת המכונה המתאימה לקוד זה?\n0x1043_BFFF\n0x1034_BFFF\n0x1043_CFFF\n0x1043_DFFF\nאי אפשר לקפוץ לכתובת שנמוכה מכתובת פקודת הקפיצה\nאף תשובה אינה נכונה\nנתונה הפונקציה FOO הבאה:\nFOO:\nsub $t0,$t0,$t0\naddi$t1,$zero,4\nloop:srl $a0,$a0,1\naddi $t0,$t0,1\nbeq $t0,$t1,END\njloop\nEND:\nadd $v0,$zero,$a0\njr$ra\nהקלט לפונקציה ($a0) הוא 0x12345678\nאיזה מהמשפטים הבאים נכון\nהפלט ($v0) של הפונקציה הוא 0x01234567\nהפלט ($v0) של הפונקציה הוא 0x12345670\nהפלט ($v0) של הפונקציה הוא 0x00000004\nיש בקטע שגיאת קומפילציה\nהפונקציה היא מסוג void ואינה מחזירה פלט\nאף תשובה אינה נכונה\nנתון מעבד MIPS בארכיטקטורת single cycle. זמני ההשהיה של הרכיבים הם:\nInstruction memory Read100ps\nPC register read  20ps\nPC register set up2 ps\nRegister file read50ps\nRegister file write set up25ps\nALU200ps\nAdder  250ps\nData memory read  100ps\nData memory write set up 10ps\nMUX (כולם)5ps\nכל הזמנים פרט ל set  up הם זמני מקסימום\nבהנחה שאפשר להתעלם מזמן ההשהיה של רכיבים שאינם ברשימה, מה הזמן המינימלי שנדרש להשלים פקודת R?\n405ps\n395 ps\n490 ps\n542 ps\n534 ps\nאף תשובה אינה נכונה\nנתון מחשב בארכיטקטורת Pipeline. זמני ההשהיה של הרכיבים הם כפי כדלקמן:\nPipeline register and PC read delay5ps\nPipeline register set up 5ps\nInstruction memory Read – 150ps\nPC register set up  - 2 ps\nRegister file read –50ps\nRegister file write set up –25ps\nALU/Adder – 75ps\nMUX – 15ps\nData memory read – 100ps\nData memory write set up – 10ps\nכל הזמנים פרט ל set  up הם זמני מקסימום\nבהנחה שאפשר להתעלם מזמן ההשהיה של רכיבים שאינם ברשימה, מה התדר המקסימאלי של המעבד?",
+    "options": null,
+    "source": "Exam winter 2023 Term A - Solution (1).docx"
+  },
+  {
+    "question": "25GHz",
+    "options": null,
+    "source": "Exam winter 2023 Term A - Solution (1).docx"
+  },
+  {
+    "question": "0GHz\n625MHz\n4GHz\n32GHz\nאף תשובה אינה נכונה .\nבמחשב בארכיטקטורת single cycle ארעה תקלה. מהנדסים ניתחו את הבעיה וגילו שפקודות R לא מתבצעות נכון. איזו טענה מהמשפטים הבאים עשויה לתת הסבר לתקלה?\nקו הבקרה  ALUSrc תקוע באופן קבוע במצב \"1\".\nקו הבקרה  ALUSrc תקוע באופן קבוע במצב \"0\".\nקו הבקרה RegDst תקוע באופן קבוע במצב \"1\"\nאם פקודות R לא מתבצעות נכון אף פקודה לא תתבצע נכון\nקו הבקר MemToReg תקוע באופן קבוע במצב \"0\".\nאף תשובה אינה נכונה.\nנתון זיכרון  cache מסוג 4-way Set Associative, עם גודל בלוק של 32 בתים. נתון כי גודל ה- cache הוא 32K Byte וגודל הזיכרון הראשי 64MBytes\nאיזה מהמשפטים הבאים מתארים בצורה נכונה את גדלי השדות של הכתובת\nOffset= 5 bits, Index=8 bits, Tag=13 bits\nOffset= 5 bits, Index=10 bits, Tag=11 bits\nOffset= 5 bits, Index=9 bits, Tag=12 bits\nOffset= 4 bits, Index=8 bits, Tag=8 bits\nOffset= 4 bits, Index=9 bits, Tag=19 bits\nאף תשובה אינה נכונה\nנתונה מערכת הזיכרון הבאה\nL1 cache:\nHit rate = 90%\nHit time = 1 clock cycle\nMiss penalty = 30 clock cycles\nמה זמן הגישה הממוצע לזיכרון:\nאף תשובה אינה נכונה",
+    "options": null,
+    "source": "Exam winter 2023 Term A - Solution (1).docx"
+  },
+  {
+    "question": "1 מחזורי שעון\n31 מחזורי שעון.\n6 מחזורי שעון.",
+    "options": null,
+    "source": "Exam winter 2023 Term A - Solution (1).docx"
+  },
+  {
+    "question": "6 מחזורי שעון.",
+    "options": null,
+    "source": "Exam winter 2023 Term A - Solution (1).docx"
+  },
+  {
+    "question": "8 מחזורי שעון.\nנתון cache מסוג direct map עם 512  בלוקים וגודל בלוק 32 בתים. לאחר הדלקת המחשב מבצעים גישה  לבתים הבאים : (משמאל לימין).\n2000, 18368, 1990, 50000, 2010\nאיזה מהמשפטים הבאים נכון?\nhit ratio לאחר הגישה האחרונה הוא 20.0%\nhit ratio לאחר הגישה האחרונה הוא 40.0%\nhit ratio לאחר הגישה האחרונה הוא 60%\nhit ratio לאחר הגישה האחרונה הוא0%\nאין מספיק נתונים לפתור את השאלה\nאף תשובה אינה נכונה\nנתון מעבד עם מנגנוני Forward  ו Hazard detection שמבצע את  רצף הפקודות הבא:\nlw$1,4($2)\nlw$3,4(,$1)\nsw$2,0($3)\nadd$2,$2,$1\nאיזה מהמשפטים הבאים נכון?\nבמחזור שעון 5 יופעל מנגנון forward  כי מתקיים\nMEM/WB.Reg.Write  and (MEM/WB.RegisterRd = ID/EX.RegisterRs)\nבמחזור שעון 5 יופעל מנגנון forward  כי מתקיים\nMEM/WB.RegRead  and (MEM/WB.RegisterRd = ID/EX.RegisterRt)\nבמחזור שעון 6 יופעל מנגנון forward  כי מתקיים\nEX/MEM.RegWrite and (EX/MEM.RegisterRd = ID/EX.RegisterRt)\nבתוכנית זו לא יופעל מנגנון forward כלל\nיש בתוכנית שגיאת קומפילציה\nאף תשובה אינה נכונה\nקבוצת מהנדסים מציעה לשפר את ביצועי מעבד מסוים על ידי העלאת תדר העבודה שלו ב 10%. שינוי זה ידרוש העלאת מתח העבודה ב 15%. בכמה יגדל ההספק הדינמי של הרכיב המוצע?",
+    "options": null,
+    "source": "Exam winter 2023 Term A - Solution (1).docx"
+  },
+  {
+    "question": "5%",
+    "options": null,
+    "source": "Exam winter 2023 Term A - Solution (1).docx"
+  },
+  {
+    "question": "0%",
+    "options": null,
+    "source": "Exam winter 2023 Term A - Solution (1).docx"
+  },
+  {
+    "question": "1%\nלפי חוק Moore ההספק הדינמי קטן ככל שעולים בתדר.\nמכיוון שלא נתון התדר והמתח המקוריים לפני השינוי אי אפשר לקבוע בכמה יגדל ההספק\nאף תשובה אינה נכונה\nשתי קבוצות מהנדסים מימשו שני מעבד MIPS בשיטת pipeline. מעבד A עם 5 שלבים בpipeline ומעבד  B עם 8 שלבים.\nאיזה מהמשפטים הבאים נכון?\nה- CPI האידיאלי של שני המעבדים הוא 1 אבל יתכן שתדר השעון של המעבד B יהיה מהיר מתדר השעון של מעבד A .\nה CPI  האידיאלי של מעבד B יהיה נמוך מזה של A\nהיחס בין CPI  של מעבד A למעבדB  הוא 5/8.\nביצועי מעבד B יהיו בהכרח יותר טובים לעומת מעבד A.\nסביר שתדר השעון של שני המעבדים יהיה זהה.\nאף תשובה אינה נכונה גם תשובה זו התקבלה\nנתון מעבד MIPS בארכיטקטורת pipeline. ה- branch resolution מתבצע בשלב  ה- MEM. ה- CPI האידיאלי של המעבד הוא 1. מריצים תכנית עם נתוני הפילוג הבאים של הפקודות אשר בוצעו:\n15% Branch Taken\n5% Branch Not Taken\n10% Jumps\n20% load/store\n45% ALU\nמה יהיה ה- CPI של המעבד?\nאין מספיק נתונים לפתרון",
+    "options": null,
+    "source": "Exam winter 2023 Term A - Solution (1).docx"
+  },
+  {
+    "question": "45",
+    "options": null,
+    "source": "Exam winter 2023 Term A - Solution (1).docx"
+  },
+  {
+    "question": "15",
+    "options": null,
+    "source": "Exam winter 2023 Term A - Solution (1).docx"
+  },
+  {
+    "question": "25",
+    "options": null,
+    "source": "Exam winter 2023 Term A - Solution (1).docx"
+  },
+  {
+    "question": "5\nאף תשובה אינה נכונה\nנתון מעבד MIPS בארכיטקטורת single cycle  עם תמיכה בכל סוגי ה- forwarding אשר נלמדו בקורס. מוסיפים למעבד תמיכה בחומרה לפקודה lui, Rt, Const16. הפקודה טוענת לMSB של רגיסטר Rt 16 ביטים (Const16) ומאפסת את שאר הביטים. נתון כי לא מבצעים שינוי ב- ALU של המעבד.\nאיזה מהמשפטים הבאים נכון ביחס ל- Data path  של MIPS על מנת לאפשר תמיכה בפקודה לעיל?\nיש להוסיף כניסה אחת למרבב (multiplexer) MemToReg וכן לעדכן את מנגנון הבקרה שלו.\nיש להוסיף read port אחד לregister file\nיש להוסיף write port ל register file\nיש להוסיף כניסה אחת למרבב (multiplexer) MemToReg אבל אין צורך לעדכן את מנגנון הבקרה שלו\nיש להוסיף כניסה אחת למרבב (multiplexer) ALUsrc וכן לעדכן את מנגנון הבקרה שלו\nאף תשובה אינה נכונה\nשאלה פתוחה - נתון מעבד MIPS הממומש עם pipeline כפי שנלמד בכיתה.\nנתוני המעבד:\nהמעבד תומך בכל סוגי ה- forwarding, stall וכן flush האפשריים.\nBranch resolution נעשה בשלב ה- ID. החיזוי הינו not-take\nעל המעבד מריצים את התוכנית הנתונה להלן:\nמלאו את הטבלה הבאה ועד לסיום ביצוע פקודה G\nציינו בכל מחזור שעון איזה פקודה נמצאת בכל שלב. יש לציין את אות הפקודה המופיעה ליד שורת הפקודה.\nלנוחיותכם מולאה הפקודה הראשונה. ניתן להוסיף לטבלה שורות אם נדרש. בהערות הקפידו לרשום אם נעשה forwarding וביחס לאיזה רגיסטר ואילו פקודות. למשל: FW $31 X->Y. (כלומר בוצע forward לרגיסטר $31 מפקודה X לפקודה Y).  במידה וקיימים stalls  או flush יש לציין זאת בטבלה.\nהערות\nWB\nMem\nEx\nID\nIF\nמחזור שעון\nA\n1\nA\nB\n2\nA\nB\nB\n3\nA\nStall\nB\nC\n4\nFW:$2,A->B\nA\nStall\nB\nC\nC\n5\nFW:$1 B->C\nStall\nB\nStall\nC\nD\n6\nB\nStall\nC\nFlush\nE\n7\nStall\nC\nFlush\nE\nF\n8\nC\nFlush\nE\nF\nG\n9\nFlush\nE\nE\nG\n10\nFW: $2 F->G\nE\nF\nG\n11\nF\nG\n12\nG\n13\n14\n15\n16\n17\n18\n19\n20\nדפי נוסחאות למבחן בקורס מבנה מחשבים\n2<<2<<\n2<<\n2<<\nPseudo Instructions:\nAmdahl’s law:\nBias = 2K-1-1, K is the number of exponent bits\nThe Pipelined MIPS",
+    "options": null,
+    "source": "Exam winter 2023 Term A - Solution (1).docx"
+  },
+  {
+    "question": "0\nא\nב\nג\nד\nה\nו",
+    "options": null,
+    "source": "Exam winter 2024 Term A - Solution.docx"
+  },
+  {
+    "question": "0\nא\nב\nג\nד\nה\nו",
+    "options": null,
+    "source": "Exam winter 2024 Term A - Solution.docx"
+  },
+  {
+    "question": "0\nא\nב\nג\nד\nה\nו",
+    "options": null,
+    "source": "Exam winter 2024 Term A - Solution.docx"
+  },
+  {
+    "question": "0\nא\nב\nג\nד\nה\nו",
+    "options": null,
+    "source": "Exam winter 2024 Term A - Solution.docx"
+  },
+  {
+    "question": "0\nא\nב\nג\nד\nה\nו",
+    "options": null,
+    "source": "Exam winter 2024 Term A - Solution.docx"
+  },
+  {
+    "question": "0\nא\nב\nג\nד\nה\nו",
+    "options": null,
+    "source": "Exam winter 2024 Term A - Solution.docx"
+  },
+  {
+    "question": "0\nא\nב\nג\nד\nה\nו",
+    "options": null,
+    "source": "Exam winter 2024 Term A - Solution.docx"
+  },
+  {
+    "question": "0\nא\nב\nג\nד\nה\nו",
+    "options": null,
+    "source": "Exam winter 2024 Term A - Solution.docx"
+  },
+  {
+    "question": "0\nא\nב\nג\nד\nה\nו",
+    "options": null,
+    "source": "Exam winter 2024 Term A - Solution.docx"
+  },
+  {
+    "question": "0\nא\nב\nג\nד\nה\nו",
+    "options": null,
+    "source": "Exam winter 2024 Term A - Solution.docx"
+  },
+  {
+    "question": "0\nא\nב\nג\nד\nה\nו",
+    "options": null,
+    "source": "Exam winter 2024 Term A - Solution.docx"
+  },
+  {
+    "question": "0\nא\nב\nג\nד\nה\nו",
+    "options": null,
+    "source": "Exam winter 2024 Term A - Solution.docx"
+  },
+  {
+    "question": "0\nא\nב\nג\nד\nה\nו",
+    "options": null,
+    "source": "Exam winter 2024 Term A - Solution.docx"
+  },
+  {
+    "question": "0\nא\nב\nג\nד\nה\nו",
+    "options": null,
+    "source": "Exam winter 2024 Term A - Solution.docx"
+  },
+  {
+    "question": "0\nא\nב\nג\nד\nה\nו",
+    "options": null,
+    "source": "Exam winter 2024 Term A - Solution.docx"
+  },
+  {
+    "question": "0\nא\nב\nג\nד\nה\nו",
+    "options": null,
+    "source": "Exam winter 2024 Term A - Solution.docx"
+  },
+  {
+    "question": "0\nא\nב\nג\nד\nה\nו\n15\nציון:\nציון בחינה\nנתון מספר בשיטת נקודה צפה שמוגדר באופן הבא:\n7 ביטים לExponent .\n16 ביטים לשבר (Fraction).\nביט סימן אחד.\nאיזה מהמשפטים הבאים נכון?\nבפורמט זה המספר החיובי הלא מנורמל הקטן ביותר ושונה מאפס  הוא  2-78\nבפורמט זה המספר החיובי הלא מנורמל הקטן ביותר ושונה מאפס  הוא  2-79\nבפורמט זה המספר החיובי הלא מנורמל הקטן ביותר ושונה מאפס הוא 2-63\nבפורמט זה המספר החיובי הלא מנורמל הגדול ביותר הוא  1\nמספר לא מנורמל יכול להיות גדול מ 1\nאף תשובה אינה נכונה\nנתון מספר בינארי מיוצג בשיטת שלם ושבר: 11011.001101\nנדרש להציג את המספר ב טיפוס float המקודד בפורמט של IEEE 754\nכיצד מיוצג המספר בקידוד  של IEEE 754:\n0x41D9A000\n0xc0500000\n0x4199c00000000000\n0x40400000\n0x40b75c29\nאף תשובה אינה נכונה.\nבתקן IEEE 754 יש שתי אפשרויות לייצוג 0. 0+  ו 0-.  כיצד מיוצג 0- ?\n0x80000000\n0x80000001\n0xFFFFFFFF\n0x00000000\n0x7FFFFFFF\nאף תשובה אינה נכונה\nנתונה פקודה חדשה SCC הבאה:\nSCC $1,$2 # $1 = $1 OR  (bit wise NOT $2)\nלאלו פקודות תתורגם הפקודה על ידי האסמבלר?\nNOR $2,$2,$0\nOR $1,$2,$1\nNOR $1,$2,$0\nOR $1,$2,$1\nNOR $1,$1,$0\nOR $1,$2,$1\nNAND $1,$2,$0\nNOR $1,$2,$1\nNOR $1,$1,$0\nAND $1,$2,$1\nאף תשובה אינה נכונה.\nנתון קטע תוכנית הבא:\n.data 0x10010020\nA:.space 5\nB:.word 0x87654321\nC:.word 0x87654321\nמה הכתובת של MSB (MOST Significant Byte) של המילה  (word) C ?\n0x1001002F\n0x10010038\n0x10010020\n0x10010028\n0x10010034\nאף תשובה אינה נכונה.\nנתון הקוד הבינארי הבא: 0x20C4_FFEF. מהי הפקודה המתאימה לקוד זה?\nבשאלה זו גם תשובה ה התקבלה כנכונה. אם מניחים שזו פקודת JR (הנחה לא נכונה אבל בכיתה לא דיברנו על זה) מתקבל מספר רגיסטר לא חוקי ולכן קיבלתי גם את ה.\naddi $a0, $a2, -17\naddi $a2, $a1, -17\naddi $a0, $a2, -12\nadd $a0,$a1,$a2\nהפקודה איננה חוקית\nאף תשובה אינה נכונה.\nמה כתובת הפקודה המרוחקת ביותר  (הכוונה לקפיצה לכתובת גבוהה יותר) אליה ניתן לקפוץ מפקודת Branch שנמצאת בכתובת  0x8000_1234.\n0x8002_1234\n0x8001_1234\n0x8004_1230\n0x8000_8000\nכל כתובת שמתחלקת ב 4\nאף תשובה אינה נכונה\nמה הכתובת הנמוכה ביותר של פקודה אליה ניתן לקפוץ בעזרת בפקודת Jump  שנמצאת בכתובת 0x1234_5678 ?\n0x0000_0000\n0x1000_0000\n0x1234_0000\n0x8000_0000\nפקודות Jump אפשר לבצע לכתובת גבוהה יותר ולא נמוכה יותר\nאף ,תשובה אינה נכונה\nנתונה הפונקציה FOO הבאה:\nFOO:\nsub $t0,$t0,$t0\naddi$t1,$zero,8\nloop:srl $a0,$a0,1\naddi $t0,$t0,1\nbeq $t0,$t1,END\njloop\nEND:\nadd $v0,$zero,$a0\njr$ra\nהקלט לפונקציה ($a0) הוא 0x12345678\nאיזה מהמשפטים הבאים נכון\nהפלט ($v0) של הפונקציה הוא 0x00123456\nהפלט ($v0) של הפונקציה הוא 0x12345670\nהפלט ($v0) של הפונקציה הוא 0xFF123456\nיש בקטע שגיאת קומפילציה\nהפונקציה היא מסוג void ואינה מחזירה פלט\nאף תשובה אינה נכונה\nנתון מעבד RISC-V בארכיטקטורת single cycle. סכמת המעבד נתונה כחלק מדפי הנוסחאות. זמני ההשהיה של הרכיבים הם:\nPC register read  20ps\nInstruction memory Read100ps\nPC register set up2 ps\nRegister file read50ps\nRegister file write set up25ps\nALU200ps\nAdder  250ps\nData memory read  100ps\nData memory write set up 10ps\nMUX (כולם)5ps\nכל הזמנים פרט ל set  up הם זמני מקסימום\nבהנחה שאפשר להתעלם מזמן ההשהיה של רכיבים שאינם ברשימה, מה הזמן המינימלי שנדרש להשלים פקודת SW?\n380 ps\n395 ps\n490 ps\n542 ps\n534 ps\nאף תשובה אינה נכונה\nנתון מחשב בארכיטקטורת Pipeline. זמני ההשהיה של הרכיבים הם כפי כדלקמן:\nPipeline register and PC read delay5ps\nPipeline register set up 5ps\nInstruction memory Read – 100ps\nPC register set up  - 2 ps\nRegister file read –50ps\nRegister file write set up –25ps\nALU/Adder – 75ps\nMUX – 15ps\nData memory read – 110ps\nData memory write set up – 10ps\nכל הזמנים פרט ל set  up הם זמני מקסימום\nבהנחה שאפשר להתעלם מזמן ההשהיה של רכיבים שאינם ברשימה, מה התדר המקסימאלי של המעבד?",
+    "options": null,
+    "source": "Exam winter 2024 Term A - Solution.docx"
+  },
+  {
+    "question": "33 GHz",
+    "options": null,
+    "source": "Exam winter 2024 Term A - Solution.docx"
+  },
+  {
+    "question": "0 GHz\n625 MHz\n4 GHz\n32 GHz\nאף תשובה אינה נכונה .\nבמחשב RISC-V בארכיטקטורת single cycle ארעה תקלה. מהנדסים ניתחו את הבעיה וגילו שרק שפקודות LW לא מתבצעות נכון. איזו טענה מהמשפטים הבאים עשויה לתת הסבר לתקלה?\nקו הבקרה  MemToReg תקוע באופן קבוע במצב \"0\".\nקו הבקרה  MemToReg תקוע באופן קבוע במצב \"1\".\nקו הבקרה RegDst תקוע באופן קבוע במצב \"1\"\nקו הבקרה RegWrite תקוע באופן קבוע במצב \"0\".\nקו הבקרה RegWrite תקוע באופן קבוע במצב \"1\".\nאף תשובה אינה נכונה.\nכתוצאה מטעות תכנונית במערכת single cycle של RISC-V, קו הבקרה RegDst חובר, דרך מהפך, לקוו הבקרה RegWrite. כלומר, משוואתו של הקו RegDst היא RegDst = RegWrite’\nאיזה מהמשפטים הבאים נכון?\nפקודות lw וגם sw יתבצעו נכון\nפקודות lw יתבצעו נכון אבל פקודות sw לא יתבצעו נכון\nרק פקודות R יתבצעו נכון\nאף פקודה לא תתבצע נכון\nאין מספיק נתונים לדעת אלו פקודות יתבצעו נכון\nאף תשובה אינה נכונה\nנתון מעבד RISC-V בארכיטקטורת single cycle.  מוסיפים למעבד תמיכה בחומרה לפקודה lui, Rt, Const16. הפקודה טוענת לMSB של רגיסטר Rt 16 ביטים (Const16) ומאפסת את שאר הביטים.\nאיזה מהמשפטים הבאים נכון ביחס ל- Data path  של RISC-V על מנת לאפשר תמיכה בפקודה לעיל?\nיש להוסיף כניסה אחת למרבב (multiplexer) MemToReg וכן לעדכן את מנגנון הבקרה שלו\nיש להוסיף read port אחד לregister file\nיש להוסיף write port ל register file\nיש להוסיף כניסה אחת למרבב (multiplexer) MemToReg אבל אין צורך לעדכן את מנגנון הבקרה שלו\nיש להוסיף כניסה אחת למרבב (multiplexer) ALUsrc וכן לעדכן את מנגנון הבקרה שלו\nאף תשובה אינה נכונה\nנתון מעבד RISC-V עם מנגנוני Forwarding  ו Hazard detection שמבצע את  רצף הפקודות הבא:\nsub $1,$1,$3\nadd$4,$2,$1\nsw$2,0($4)\nlw$1,4($2)\nאיזה מהמשפטים הבאים נכון?\nבמחזור שעון 5 מתקיים\nMEM/WB.RegisterRd = ID/EX.RegisterRs) = 4\nבמחזור שעון 5 מתקיים\nMEM/WB.RegisterRd = ID/EX.RegisterRt) = 1\nבמחזור שעון 4 מתקיים\nEX/MEM.RegisterRd = ID/EX.RegisterRt) = 2\nבתוכנית זו לא יופעל מנגנון forward כלל\nיש בתוכנית שגיאת קומפילציה\nאף תשובה אינה נכונה\nבהתיייחסות לפונקציות בשפת אסמבלי של RISC-V, איזה מהמשפטים הבאים נכון?\nבפונקציות מסוג \"עלה\" אין צורך לשמור ולשחזר את רגיסטר $ra, אבל אסור לשנות את ערכו.\nבפונקציות מסוג \"עלה\" אין צורך לשמור ולשחזר את רגיסטר $ra, ואפשר לשנות את ערכו בכל עת\nבפונקציות מסוג \"עלה\" חובה לשמור ולשחזר את רגיסטר $ra לפני היציאה מהשגרה\nשפת אסמבלי של RISC-V אינה תומכת בפונקציות\nבפונקציות שאינן מסוג \"עלה\" אין צורך לשמור ולשחזר את רגיסטר $ra,\nאף משפט אינו נכון\nשתי קבוצות מהנדסים מימשו שני מעבד RISC-V בשיטת pipeline. מעבד A עם 5 שלבים בpipeline ומעבד  B עם 8 שלבים.\nאיזה מהמשפטים הבאים נכון?\nסביר להניח שתדר מעבד B  יהיה גבוה יותר מתדר מעבד A\nמעבד B  יבצע יותר פעולות במקביל ולכן סביר שתדר מעבד B  יהיה נמוך יותר מתדר מעבד A\nתדר השעון אינו תלוי במספר דרגות ה pipeline ולכן סביר להניח שתדר שני המעבדים יהיה זהה.\nתדר מעבד B  יהיה פי 8/5 איטי יותר מתדר מעבד A\nלא ניתן לבנות מעבד RISC-V עם pipeline של יותר מ 5 שלבים\nאף תשובה אינה נכונה\nשאלה פתוחה - נתון מעבד RISC-V הממומש עם pipeline כפי שנלמד בכיתה.\nנתוני המעבד:\nהמעבד תומך בכל סוגי ה- forwarding, stall וכן flush האפשריים.\nBranch resolution נעשה בשלב ה- ID. החיזוי הינו not-take\nעל המעבד מריצים את התוכנית הנתונה להלן:\nA: lw $1,200($10)\nB: sll $4,$5,12\nC: addi $2,$1,100\nD: beq $2,$2,G\nE: sub $1,$2,$3\nF: lui $7,128\nG: sw $1, 100($0)\nH: add $2,$1,$2\nI: sub $7,$2,$1\nמלאו את הטבלה הבאה ועד לסיום ביצוע פקודה I\nציינו בכל מחזור שעון איזה פקודה נמצאת בכל שלב. יש לציין את מספר הפקודה הנתון ליד שורת הפקודה. לנוחיותכם מולאה הפקודה הראשונה. ניתן להוסיף לטבלה שורות אם נדרש. בהערות הקפידו לרשום אם נעשה forwarding וביחס לאיזה רגיסטר. במידה וקיימים stalls  או flush יש לציין זאת בטבלה.\nהערות\nWB\nMem\nEx\nID\nIF\nמחזור שעון\nA\n1\nA\nB\n2\nA\nB\nC\n3\nA\nB\nC\nD\n4\nFW $1 A->C\nA\nB\nC\nD\nE\n5\nFW $2 C->D\nB\nC\nST\nD\nE\n6\nC\nST\nD\nE\nG\n7\nST\nD\nFL\nG\nH\n8\nD\nFL\nG\nH\nI\n9\nFL\nG\nH\nI\n10\nFW $2 H->I\nG\nH\nI\n11\nH\nI\n12\nI\n13\nדפי נוסחאות למבחן בקורס מבנה מחשבים\n2<<2<<\n2<<\n2<<\nPseudo Instructions:\nAmdahl’s law:\nBias = 2K-1-1, K is the number of exponent bits\nThe Pipelined RISC-V",
+    "options": null,
+    "source": "Exam winter 2024 Term A - Solution.docx"
+  },
+  {
+    "question": "5%",
+    "options": null,
+    "source": "Exam winter 2025 Term A v2 - solution.docx"
+  },
+  {
+    "question": "0%",
+    "options": null,
+    "source": "Exam winter 2025 Term A v2 - solution.docx"
+  },
+  {
+    "question": "5%",
+    "options": null,
+    "source": "Exam winter 2025 Term A v2 - solution.docx"
+  },
+  {
+    "question": "0%\nאין מספיק נתונים לפתור את השאלה\nאף תשובה אינה נכונה\nנתון זיכרון  cache מסוג 4-way Set Associative, עם גודל בלוק של 32 בתים. נתון כי גודל ה- cache הוא 32K Byte וגודל הזיכרון הראשי 64MBytes\nאיזה מהמשפטים הבאים מתארים בצורה נכונה את גדלי השדות של הכתובת\nOffset= 5 bits, Index=8 bits, Tag=13 bits\nOffset= 5 bits, Index=10 bits, Tag=11 bits\nOffset= 5 bits, Index=9 bits, Tag=12 bits\nOffset= 4 bits, Index=8 bits, Tag=8 bits\nOffset= 4 bits, Index=9 bits, Tag=19 bits\nאף תשובה אינה נכונה\nנתונה תוכנית שמריצה פקודות משלושה סוגים, A, B, C. משך הזמן שנדרש לכל קבוצת פקודות נתון בטבלה המצורפת. מצורפות 4 הצעות לשיפור יחסי בכל אחת הקבוצות\nהצעה D שיפור ב %\nהצעה C שיפור ב %\nהצעה B שיפור ב %\nהצעה A שיפור ב %\nזמן ריצה (שניות)\nקבוצה\n15\n30\n15\n20\n30\nA\n8\n5\n15\n10\n45\nB\n30\n20\n25\n25\n25\nC\nאיזה מהמשפטים הבאים נכון?\nהצעה B תביא לשיפור מיטבי בביצועים\nהצעה A תביא לשיפור מיטבי בביצועים\nהצעה C תביא לשיפור מיטבי בביצועים\nהצעה D תביא לשיפור מיטבי בביצועים\nאין מספיק נתונים לקביעת ההצעה המיטבית\nאף תשובה אינה נכונה\nהערה – יש לעגל את תוצאת החישוב לספרה השנייה אחרי הנקודה\nנתון מחשב עם זיכרון Cache והנתונים הבאים:\nגודל הזיכרון הראשי – 4Gbytes\nגודל בלוק – 16 בתים\nגודל Cache – 16Mbytes\nסוג הcache : 4 ways set associative\nכמה ביטים שאינם חלק מהData (Tag + Valid) יש ב cache?\n11Mbits\n32Kbits\n16Mbits\n17Mbits\nאין מספיק נתונים לפתרון\nאף תשובה אינה נכונה\nאיזה מהמשפטים הבאים נכון?\nCPI של מערכת single cycle תמיד יהיה בדיוק 1\nCPI של מערכת pipeline תמיד יהיה בדיוק 1\nCPI של מערכת single cycle בדרך כלל יהיה גדול מ 1\nCPI של מערכת single cycle בדרך כלל יהיה גבוה מזה של מערכת pipeline\nבשל תופעות כמו FLUSH ו STALL, CPI  של מערכת pipeline  תמיד יהיה קטן מ 1\nאף תשובה לא נכונה\nדפי נוסחאות למבחן בקורס מבנה מחשבים\n2<<2<<\n2<<\n2<<\nBias = 2K-1-1, K is the number of exponent bits for normalized numbers\nThe Pipelined MIPS",
+    "options": null,
+    "source": "Exam winter 2025 Term A v2 - solution.docx"
+  },
+  {
+    "question": "נתון מעבד MIPS הממומש עם pipeline. המעבד תומך בכל סוגי ה- forwarding, stall וכן flush. Branch resolution נעשה בשלב ה- ID. הניחו חיזוי not taken בכל פקודות Branch. על המעבד מריצים את התוכנית הנתונה להלן:\n\nA: beq $1,$2, D #assume [$1] = [$2]\nB: addi $2,$1,100\nC: beq $2,$2,H\nD: sub $1,$2,$3\nF: lw $1,200($1)\nG: bne $1,$1, K\nH: add $2,$1,$1\nI: sw $7,100($2)\nJ: add $2,$1,$2\nK: sub $2,$2,$1\nL: add $1,$2,$2\n\nמלאו את טבלת הצינור עד לסיום ביצוע פקודה L.",
+    "options": null,
+    "source": "Exam Winter 2025 Term A - Open Question"
+  },
+  {
+    "question": "נתון מספר בשיטת נקודה צפה שמוגדר באופן הבא:\n- 7 ביטים ל-Exponent\n- 16 ביטים לשבר (Fraction)\n- ביט סימן אחד\n\nנסמן X את המספר החיובי הלא מנורמל הקטן ביותר בפורמט זה. איזה מהמשפטים הבאים נכון?",
+    "options": [
+      "א) X = 2^-78",
+      "ב) X = 2^-79",
+      "ג) X = 2^-63",
+      "ד) X = 2^-62"
+    ],
+    "source": "Exam Winter 2025 Term A - Q1"
+  },
+  {
+    "question": "נתון מספר מטיפוס float המקודד בפורמט 32 ביט של IEEE 754. שדה האקספוננט (e') שווה ל 150 (עשרוני) ושדה השבר (fraction) שווה ל 0.9375 (עשרוני). איזה מהמשפטים הבאים נכון?",
+    "options": [
+      "א) התשובה הנכונה היא 1.9375 * 2^23",
+      "ב) X = 1.9375 * 2^-23",
+      "ג) X = 0.9375 * 2^23",
+      "ד) X = 1.9375 * 2^-27"
+    ],
+    "source": "Exam Winter 2025 Term A - Q2"
+  },
+  {
+    "question": "נתון קטע קוד הבא:\naddi $2,$0, -12\nandi $1,$2,0x8765\n\nמה יהיה ערכו של רגיסטר $1 לאחר ביצוע הקוד? (תזכורת – מספרים מיוצגים בשיטת משלים ל 2)",
+    "options": [
+      "א) 0x00008764",
+      "ב) 0x00008765",
+      "ג) 0xFFFF8765",
+      "ד) אף תשובה אינה נכונה"
+    ],
+    "source": "Exam Winter 2025 Term A - Q4"
+  },
+  {
+    "question": "נתון קטע תוכנית הבא:\n.data 0x10010020\nA: .space 7\nB: .byte 0x87\nC: .word 0x87654321\n\nמה הכתובת של MSB (Most Significant Byte) של המילה (word) C ?",
+    "options": [
+      "א) 0x1001002B",
+      "ב) 0x10010028",
+      "ג) 0x10010020",
+      "ד) 0x10010030"
+    ],
+    "source": "Exam Winter 2025 Term A - Q5"
+  },
+  {
+    "question": "מה הכתובת הנמוכה ביותר של פקודה אליה ניתן לקפוץ בעזרת פקודת jump (jmp) שנמצאת בכתובת 0x8765_1234 ?",
+    "options": [
+      "א) 0x8000_0000",
+      "ב) 0x8FFF_FFFC",
+      "ג) 0x8000_FFFC",
+      "ד) 0x8000_1234"
+    ],
+    "source": "Exam Winter 2025 Term A - Q8"
+  }
+]
