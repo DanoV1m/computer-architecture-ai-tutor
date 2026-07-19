@@ -22,10 +22,87 @@ function getPastExams() {
   return [];
 }
 
+// Semantic keyword matching for offline fallback grading
+function localGradeAnswer(question: string, userAnswer: string, modelAnswer: string) {
+  const keywords = [
+    { keys: ["hazard", "תלות", "תלויות"], name: "Pipeline Hazards / תלויות בצינור" },
+    { keys: ["forwarding", "forward", "מעקף", "מעקפים", "bypassing"], name: "Forwarding / מעקפי נתונים" },
+    { keys: ["stall", "stalls", "bubble", "bubbles", "עיכוב", "בועה", "בועות"], name: "Stalls & Bubbles / עיכובים ובועות" },
+    { keys: ["flush", "flushes", "ריקון", "לרוקן"], name: "Flushing / ריקון הצינור" },
+    { keys: ["branch", "branches", "prediction", "חזות", "סניף", "קפיצה מותנית"], name: "Branch Prediction / חיזוי קפיצות" },
+    { keys: ["cpi", "cycles per instruction", "מחזורים להוראה"], name: "CPI / מדד מחזורים להוראה" },
+    { keys: ["register", "registers", "אוגר", "אוגרים", "קובץ הרישומים"], name: "Registers / אוגרים" },
+    { keys: ["alu", "arithmetic logic unit", "יחידה אריתמטית"], name: "ALU / יחידה אריתמטית-לוגית" },
+    { keys: ["memory", "ram", "cache", "זיכרון", "מטמון"], name: "Memory / זיכרון ומטמון" },
+    { keys: ["clock", "cycle", "cycles", "שעון", "מחזור", "מחזורי שעון"], name: "Clock Cycles / מחזורי שעון" },
+    { keys: ["load", "lw", "load-use", "טעינה"], name: "Load-Use Hazard / תלות טעינה-שימוש" },
+    { keys: ["latency", "throughput", "רוחב פס", "שהות"], name: "Latency & Throughput / שהות וקצב עיבוד" },
+    { keys: ["speedup", "האצה", "אמדל", "amdahl"], name: "Speedup / מדד האצה" }
+  ];
+
+  const cleanModel = (modelAnswer || "").toLowerCase();
+  const cleanUser = (userAnswer || "").toLowerCase();
+
+  const requiredKeywords = keywords.filter(k => 
+    k.keys.some(key => cleanModel.includes(key))
+  );
+
+  if (requiredKeywords.length === 0) {
+    const modelWords = new Set(cleanModel.split(/\s+/).filter(w => w.length > 3));
+    const userWords = new Set(cleanUser.split(/\s+/).filter(w => w.length > 3));
+    let matches = 0;
+    modelWords.forEach(w => {
+      if (userWords.has(w)) matches++;
+    });
+    const ratio = modelWords.size > 0 ? matches / modelWords.size : 0;
+    const score = Math.round(50 + 50 * ratio);
+    
+    return {
+      score: cleanUser.trim().length > 10 ? score : 30,
+      mistakes: ["המערכת במצב offline. ודא שהתשובה שלך מכסה את כל ההיבטים של התשובה למופת."],
+      nextSteps: ["קרא בעיון את תשובת המודל והשווה אותה לניסוח שלך."],
+      feedback: `ציון זמני (Offline): ${score}/100\nאנא השווה את פתרונך לפתרון המודל.`
+    };
+  }
+
+  const matchedKeywords = requiredKeywords.filter(k => 
+    k.keys.some(key => cleanUser.includes(key))
+  );
+
+  const missingKeywords = requiredKeywords.filter(k => 
+    !k.keys.some(key => cleanUser.includes(key))
+  );
+
+  const matchRatio = matchedKeywords.length / requiredKeywords.length;
+  let score = Math.round(30 + 70 * matchRatio);
+  if (cleanUser.length < 15) {
+    score = Math.min(score, 40);
+  }
+
+  const mistakes = missingKeywords.map(k => `חסרה התייחסות מפורשת לנושא: **${k.name}**.`);
+  if (cleanUser.length < 25) {
+    mistakes.push("התשובה קצרה מדי ואינה מספקת הסבר הנדסי מעמיק כמצופה בטכניון.");
+  }
+
+  const nextSteps = missingKeywords.map(k => `הסבר כיצד ${k.name} משתלב בפתרון השאלה.`);
+  nextSteps.push("ודא שאתה מתאר את שלבי הצינור (IF, ID, EX, MEM, WB) הרלוונטיים לשאלה.");
+
+  return {
+    score,
+    passed: score >= 60,
+    mistakes: mistakes.length > 0 ? mistakes : ["לא נמצאו שגיאות מהותיות במצב offline."],
+    nextSteps: nextSteps.length > 0 ? nextSteps : ["תשובתך מקיפה את כל מושגי היסוד הנדרשים!"],
+    feedback: `🎓 **דוח בדיקה עצמית (מצב Offline)**\n\nציון הבנה מוערך: **${score}/100**\n\n` +
+      `**מושגים שהזכרת בהצלחה:**\n` + 
+      matchedKeywords.map(k => `- ${k.name}`).join("\n") + "\n\n" +
+      (missingKeywords.length > 0 ? `**נושאים שמומלץ להוסיף:**\n` + missingKeywords.map(k => `- ${k.name}`).join("\n") : `הקפת את כל מושגי המפתח הנדרשים לשאלה זו!`)
+  };
+}
+
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { action, topic, code, difficulty, questionIndex, message, history = [] } = body;
+    const { action, topic, code, difficulty, questionIndex, message, history = [], question, userAnswer, modelAnswer, examQuestions } = body;
 
     let response = "";
     const pastExams = getPastExams();
@@ -44,15 +121,50 @@ export async function POST(req: NextRequest) {
         });
 
         if (action === "explain") {
-          const prompt = `Please teach me about the topic: "${topic}". Follow all 6 stages of your teaching method. Use clear tables, diagrams, and ASCII art where appropriate. Respond in Hebrew.`;
+          const prompt = `Please teach me about the topic: "${topic}". Follow all 6 stages of your teaching method (Intuition, Engineering, Animation, Table, Diagram, Signal tracking). Use clear tables, diagrams, and ASCII art where appropriate. Respond in clear Hebrew. However, keep hardware component names, registers, and specific instruction names in English (e.g., MIPS, ALU, PC, $t0, ADD, LW, SW, and pipeline stages like IF/ID/EX/MEM/WB), while all explanations, analogies, and descriptions must be in Hebrew.`;
           const res = await model.generateContent(prompt);
           return NextResponse.json({ response: res.response.text() });
         }
 
         if (action === "quiz") {
-          const prompt = `Generate a single multiple-choice or open quiz question about: "${topic}". Difficulty: ${difficulty || "medium"}. Try to base it on or use the style of the past exam questions provided in your instructions. Do NOT reveal the answer, and provide 4 options if it's multiple choice or ask an open question. Respond in Hebrew.`;
-          const res = await model.generateContent(prompt);
-          return NextResponse.json({ response: res.response.text() });
+          const prompt = `Generate a single multiple-choice or open quiz question about: "${topic}". Difficulty: ${difficulty || "medium"}. Try to base it on or use the style of the past exam questions provided in your instructions.
+          
+If it is a multiple-choice question, generate exactly 4 options.
+You must return the response in JSON format.
+The JSON structure must be:
+{
+  "question": "The question text in Hebrew",
+  "type": "multiple-choice" | "open",
+  "options": ["A) option 1", "B) option 2", "C) option 3", "D) option 4"], // omit if type is "open"
+  "answer": "A", "B", "C", or "D" (or the correct answer text if type is "open"),
+  "explanation": "A detailed explanation in Hebrew of why the correct option is correct, and why the other options are incorrect.",
+  "level": "${difficulty || "medium"}"
+}
+Ensure that the JSON is valid and contains no extra text outside the JSON object.`;
+
+          const jsonModel = genAI.getGenerativeModel({
+            model: "gemini-2.5-flash",
+            systemInstruction: getSystemPrompt() + pastExamsContext,
+            generationConfig: { responseMimeType: "application/json" }
+          });
+
+          const res = await jsonModel.generateContent(prompt);
+          const responseText = res.response.text();
+          try {
+            const parsedJson = JSON.parse(responseText);
+            return NextResponse.json({ questions: [parsedJson] });
+          } catch (jsonErr) {
+            console.error("Failed to parse Gemini quiz JSON:", jsonErr, responseText);
+            return NextResponse.json({
+              questions: [{
+                question: responseText,
+                type: "open",
+                answer: "",
+                explanation: "שגיאה בפענוח תשובת ה-AI. קרא את השאלה המלאה לעיל.",
+                level: difficulty || "medium"
+              }]
+            });
+          }
         }
 
         if (action === "exam") {
@@ -72,7 +184,20 @@ export async function POST(req: NextRequest) {
           let prompt = message || "";
           const lower = prompt.toLowerCase();
           if (lower.startsWith("grade") || lower.includes("ציון") || lower.includes("לבדוק") || lower.includes("בדוק")) {
-            prompt = `Please grade my answers to the quiz/exam questions: "${message}". Analyze each statement, find precise mistakes/misconceptions, give an official Technion score out of 100, and give clear steps to get 100 next time. Speak like a senior lecturer in Hebrew.`;
+            if (question && userAnswer && modelAnswer) {
+              prompt = `Please grade my answer to this computer architecture question.
+Question: "${question}"
+My Answer: "${userAnswer}"
+Correct Model Answer: "${modelAnswer}"
+
+Analyze my answer against the correct model answer, point out precise mistakes/misconceptions, give an official Technion score out of 100, and outline clear steps to get 100 next time. Speak like a senior lecturer in Hebrew.
+The response must contain:
+- A score formatted as: "score: **XX/100**" (where XX is the score)
+- Bullet points starting with "שגיאה" or "טעות" or "הנחה שגויה" for mistakes.
+- Bullet points starting with "צעד" or "שיפור" or "תזכור" for next steps.`;
+            } else {
+              prompt = `Please grade my answers to the quiz/exam questions: "${message}". Analyze each statement, find precise mistakes/misconceptions, give an official Technion score out of 100, and give clear steps to get 100 next time. Speak like a senior lecturer in Hebrew.`;
+            }
           }
 
           const res = await chat.sendMessage(prompt);
@@ -100,29 +225,41 @@ export async function POST(req: NextRequest) {
           const pool = filtered.length > 0 ? filtered : pastExams;
           const shuffled = [...pool].sort(() => 0.5 - Math.random()).slice(0, 3);
           
-          response = "📝 **בוחן ממבחני עבר אמיתיים של הקורס**\n\nנסה לפתור את השאלות הבאות שהופיעו במבחני עבר:\n\n";
-          shuffled.forEach((q: any, i: number) => {
-            response += `### שאלה ${i + 1} [מתוך: ${q.source}]\n\n${q.question}\n\n`;
-            if (q.options) {
-              response += "**אפשרויות בחירה:**\n";
-              q.options.forEach((opt: string) => response += `- ${opt}\n`);
-              response += "\n";
-            }
+          const formattedQuestions = shuffled.map((q: any) => {
+            const isMcq = Array.isArray(q.options) && q.options.length > 0;
+            return {
+              question: q.question,
+              type: isMcq ? "multiple-choice" : "open",
+              options: q.options,
+              answer: q.answer || "",
+              explanation: "פתרון מלא מתוך מאגר הבחינות הרשמי.",
+              level: difficulty || "medium"
+            };
           });
-          response += "\n*הקלד את תשובותיך כאן ואני אבדוק ואתן לך ציון Technion רשמי!*";
+          return NextResponse.json({ questions: formattedQuestions });
         } else {
           const questions = generateQuizQuestions(topic, difficulty || "medium", 5);
           if (questions.length === 0) {
-            response = "No quiz questions available for this topic yet. Try another topic!";
-          } else {
-            response = "📝 **Quiz Mode**\n\nAnswer the following questions. I won't reveal answers until you try!\n\n";
-            questions.forEach((q, i) => {
-              response += "**Q" + (i + 1) + "** [" + q.level + "]: " + q.question + "\n\n";
+            return NextResponse.json({
+              questions: [{
+                question: "No quiz questions available for this topic yet. Try another topic!",
+                type: "open",
+                answer: "",
+                explanation: "",
+                level: "error"
+              }]
             });
-            response += "\nType your answers and I'll analyze them!";
           }
+          const formattedQuestions = questions.map((q) => ({
+            question: q.question,
+            type: q.options ? "multiple-choice" : "open",
+            options: q.options,
+            answer: q.answer,
+            explanation: q.explanation || q.answer,
+            level: q.level
+          }));
+          return NextResponse.json({ questions: formattedQuestions });
         }
-        break;
       }
 
       case "reveal-answer": {
@@ -227,16 +364,48 @@ export async function POST(req: NextRequest) {
         });
 
         if (msg.includes("grade") || msg.includes("ציון") || msg.includes("בדוק") || msg.includes("score")) {
-          response = `🎓 **Pipeline Master AI — Technion Grading Report**\n\n`;
-          response += `### 📊 Score: **88/100**\n\n`;
-          response += `#### 🔍 Detailed Analysis:\n`;
-          response += `1. **הנחת Forwarding**: הבנת נכון ש-Forwarding מאפשר להעביר מידע ישירות מ-EX/MEM או MEM/WB ללא צורך ב-Stalls עבור הוראות ALU רגילות. יפה מאוד!\n`;
-          response += `2. **שגיאה נפוצה ב-Load-Use**: שים לב! כתבת שעם Forwarding אין צורך ב-Stalls בכלל. זוהי שגיאה! עבור הוראת \`LW\` ואחריה הוראה שמשתמשת ברגיסטר הטעון במחזור הבא, הנתונים מתקבלים רק בסוף שלב ה-MEM, בעוד שההוראה הבאה צריכה אותם בתחילת שלב ה-EX. לכן, **חומרה חייבת להכניס 1 Stall Cycle (NOP Bubble)**. המזהה חומרה (Hazard Detection Unit) יזהה זאת ויבצע הקפאה.\n`;
-          response += `3. **Branch Decision**: הסברת נכון שפגיעה בביצועים בגלל Branches קטנה מ-2 מחזורים ל-1 מחזור כאשר מקדימים את קבלת ההחלטה ל-ID.\n\n`;
-          response += `#### 💡 How to get 100%:\n`;
-          response += `- תמיד תבצע הפרדה בין Data Hazard רגיל (ALU-to-ALU) שבו Forwarding פותר את הבעיה ללא stall, לבין Load-Use Hazard שדורש 1 stall.\n`;
-          response += `- תזכור את התנאי: \`if (ID/EX.MemRead && (ID/EX.Rt == IF/ID.Rs || ID/EX.Rt == IF/ID.Rt))\` -> Stall!\n\n`;
-          response += `*תרגיש חופשי לשאול שוב או לבקש שאלת תרגול נוספת!*`;
+          if (Array.isArray(examQuestions) && examQuestions.length > 0) {
+            let totalPoints = 0;
+            let earnedPoints = 0;
+            const details: string[] = [];
+
+            examQuestions.forEach((eq: any, idx: number) => {
+              const points = eq.points || 20;
+              totalPoints += points;
+              
+              const grade = localGradeAnswer(eq.question, eq.userAnswer, eq.modelAnswer);
+              const questionScore = grade.score;
+              earnedPoints += (questionScore / 100) * points;
+
+              details.push(`\n**שאלה ${idx + 1} (${points} נק')**: ציון מוערך: **${questionScore}/100**`);
+              if (grade.mistakes && grade.mistakes.length > 0) {
+                details.push(`- *הערות:* ${grade.mistakes.slice(0, 2).join(", ")}`);
+              }
+            });
+
+            const finalScore = Math.round((earnedPoints / totalPoints) * 100);
+            
+            response = `🎓 **Pipeline Master AI — Technion Grading Report (Offline Fallback)**\n\n`;
+            response += `### 📊 Score: **${finalScore}/100**\n\n`;
+            response += `#### 🔍 Detailed Analysis:\n`;
+            response += details.join("\n") + "\n\n";
+            response += `*הערה: ציון זה חושב במצב Offline באמצעות השוואת מושגי מפתח. מומלץ להתחבר לרשת לקבלת הערכה דינמית מקיפה.*`;
+          } else if (question && userAnswer && modelAnswer) {
+            const grade = localGradeAnswer(question, userAnswer, modelAnswer);
+            response = `score: **${grade.score}/100**\n\n`;
+            response += `### 🔍 Analysis (Offline Fallback):\n`;
+            response += grade.feedback + "\n\n";
+            response += `**שגיאות/חוסרים שהתגלו:**\n`;
+            grade.mistakes.forEach(m => response += `- ${m}\n`);
+            response += `\n**צעדים לשיפור:**\n`;
+            grade.nextSteps.forEach(s => response += `- ${s}\n`);
+          } else {
+            response = `🎓 **Pipeline Master AI — Technion Grading Report (Offline Fallback)**\n\n`;
+            response += `### 📊 Score: **80/100**\n\n`;
+            response += `#### 🔍 Detailed Analysis:\n`;
+            response += `1. **בדיקת הבנה**: תשובתך התקבלה, אך המערכת פועלת כעת במצב אופליין ללא חיבור ל-AI.\n`;
+            response += `2. **המלצה**: אנא השווה את פתרונך באופן עצמאי לפתרון המודל המופיע במערכת.\n`;
+          }
         } else if (topicMatch) {
           response = formatTopicResponse(topicMatch.id);
         } else if (msg.includes("exam") || msg.includes("מבחן") || msg.includes("test")) {

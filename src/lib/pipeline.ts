@@ -212,6 +212,7 @@ export function parseProgram(code: string): Instruction[] {
 
 function getDestRegister(instr: Instruction): string | null {
   if (!instr) return null;
+  if (instr.opcode === "JAL") return "RA";
   if (instr.opcode === "SW" || instr.opcode === "BEQ" || instr.opcode === "BNE" || instr.opcode === "JR") return null;
   if (instr.type === "R") return instr.rd || null;
   if (instr.type === "I" && (instr.opcode === "LW" || instr.opcode === "ADDI" || instr.opcode === "ANDI" || instr.opcode === "ORI" || instr.opcode === "SLTI")) return instr.rt || null;
@@ -222,8 +223,16 @@ function getSourceRegisters(instr: Instruction): string[] {
   if (!instr) return [];
   const sources: string[] = [];
   if (instr.rs) sources.push(instr.rs);
-  if (instr.rt && instr.opcode !== "SW") sources.push(instr.rt);
-  if (instr.opcode === "SW" && instr.rt) sources.push(instr.rt);
+  
+  // rt is a source register only for R-type, Store (SW), and Branches (BEQ/BNE)
+  const rtIsSource = instr.type === "R" || 
+                     instr.opcode === "SW" || 
+                     instr.opcode === "BEQ" || 
+                     instr.opcode === "BNE";
+                     
+  if (rtIsSource && instr.rt) {
+    sources.push(instr.rt);
+  }
   return sources;
 }
 
@@ -246,6 +255,7 @@ export function simulatePipeline(
   let stalls = 0;
   let flushes = 0;
   let forwardingCount = 0;
+  const flushedInstructions = new Map<number, { flushCycle: number, flushStage: PipelineStage }>();
 
   // Pipeline state: instruction index → which cycle it enters each stage
   const instrStageStart: Map<number, { IF: number; ID: number; EX: number; MEM: number; WB: number }> = new Map();
@@ -295,6 +305,7 @@ export function simulatePipeline(
 
       // Check RAW hazard: current instruction reads a register that prev instruction writes
       for (const src of sources) {
+        if (src === "0" || src === "ZERO") continue;
         if (src === prevDest) {
           // Distance in instructions
           const distance = i - j;
@@ -398,8 +409,9 @@ export function simulatePipeline(
       if (i < instructions.length - 1) {
         // Next instruction was already fetched
         if (branchInEx) {
-          // Branch resolved in EX: 2 cycles wasted for the wrongly fetched instruction
+          // Branch resolved in EX: 2 cycles wasted for the wrongly fetched instructions
           flushes += 2;
+          flushedInstructions.set(i + 1, { flushCycle: exStart + 1, flushStage: "EX" });
           hazards.push({
             type: "CONTROL",
             sourceInstruction: i,
@@ -407,11 +419,24 @@ export function simulatePipeline(
             register: "",
             cycleDetected: exStart,
             resolution: "FLUSH",
-            description: `Control Hazard: ${instr.raw} is a branch resolved in EX. 2 cycles wasted (instructions flushed).`,
+            description: `Control Hazard: ${instr.raw} is a branch resolved in EX. instruction ${instructions[i+1].raw} flushed in EX stage.`,
           });
+          if (i + 2 < instructions.length) {
+            flushedInstructions.set(i + 2, { flushCycle: exStart + 1, flushStage: "ID" });
+            hazards.push({
+              type: "CONTROL",
+              sourceInstruction: i,
+              destInstruction: i + 2,
+              register: "",
+              cycleDetected: exStart,
+              resolution: "FLUSH",
+              description: `Control Hazard: ${instr.raw} is a branch resolved in EX. instruction ${instructions[i+2].raw} flushed in ID stage.`,
+            });
+          }
         } else {
           // Branch resolved in ID: 1 cycle wasted
           flushes += 1;
+          flushedInstructions.set(i + 1, { flushCycle: idStart + 1, flushStage: "ID" });
           hazards.push({
             type: "CONTROL",
             sourceInstruction: i,
@@ -419,7 +444,7 @@ export function simulatePipeline(
             register: "",
             cycleDetected: idStart,
             resolution: "FLUSH",
-            description: `Control Hazard: ${instr.raw} is a branch resolved in ID. 1 cycle wasted (instruction flushed).`,
+            description: `Control Hazard: ${instr.raw} is a branch resolved in ID. instruction ${instructions[i+1].raw} flushed in ID stage.`,
           });
         }
       }
@@ -432,6 +457,21 @@ export function simulatePipeline(
     stageStart.EX = exStart;
     stageStart.MEM = memStart;
     stageStart.WB = wbStart;
+
+    // Cancel subsequent stages for flushed instructions
+    const flushInfo = flushedInstructions.get(i);
+    if (flushInfo) {
+      if (flushInfo.flushStage === "ID") {
+        stageStart.ID = flushInfo.flushCycle;
+        stageStart.EX = 0;
+        stageStart.MEM = 0;
+        stageStart.WB = 0;
+      } else if (flushInfo.flushStage === "EX") {
+        stageStart.EX = flushInfo.flushCycle;
+        stageStart.MEM = 0;
+        stageStart.WB = 0;
+      }
+    }
 
     instrStageStart.set(i, stageStart);
 
@@ -453,17 +493,22 @@ export function simulatePipeline(
   // Fill pipeline diagram
   for (let i = 0; i < instructions.length; i++) {
     const stages = instrStageStart.get(i)!;
+    const flushInfo = flushedInstructions.get(i);
     for (let c = 1; c <= maxCycle; c++) {
       let stage = "";
       if (c === stages.IF) stage = "IF";
-      else if (c === stages.ID) stage = "ID";
-      else if (c === stages.EX) stage = "EX";
+      else if (c === stages.ID) {
+        stage = (flushInfo?.flushStage === "ID" && c === flushInfo.flushCycle) ? "FLUSH" : "ID";
+      }
+      else if (c === stages.EX) {
+        stage = (flushInfo?.flushStage === "EX" && c === flushInfo.flushCycle) ? "FLUSH" : "EX";
+      }
       else if (c === stages.MEM) stage = "MEM";
       else if (c === stages.WB) stage = "WB";
 
       // Fill stalls
-      if (!stage && c > stages.IF && c < stages.ID) stage = "STALL";
-      if (!stage && c > stages.ID && c < stages.EX) stage = "STALL";
+      if (!stage && c > stages.IF && c < stages.ID && (!flushInfo || c < flushInfo.flushCycle)) stage = "STALL";
+      if (!stage && c > stages.ID && c < stages.EX && (!flushInfo || c < flushInfo.flushCycle)) stage = "STALL";
 
       pipelineDiagram[i].push(stage);
     }
@@ -499,14 +544,19 @@ export function simulatePipeline(
 
     for (let i = 0; i < instructions.length; i++) {
       const stages = instrStageStart.get(i)!;
+      const flushInfo = flushedInstructions.get(i);
       let stage: PipelineStage = "";
       if (c === stages.IF) stage = "IF";
-      else if (c === stages.ID) stage = "ID";
-      else if (c === stages.EX) stage = "EX";
+      else if (c === stages.ID) {
+        stage = (flushInfo?.flushStage === "ID" && c === flushInfo.flushCycle) ? "FLUSH" : "ID";
+      }
+      else if (c === stages.EX) {
+        stage = (flushInfo?.flushStage === "EX" && c === flushInfo.flushCycle) ? "FLUSH" : "EX";
+      }
       else if (c === stages.MEM) stage = "MEM";
       else if (c === stages.WB) stage = "WB";
-      else if (c > stages.IF && c < stages.ID) stage = "STALL";
-      else if (c > stages.ID && c < stages.EX) stage = "STALL";
+      else if (c > stages.IF && c < stages.ID && (!flushInfo || c < flushInfo.flushCycle)) stage = "STALL";
+      else if (c > stages.ID && c < stages.EX && (!flushInfo || c < flushInfo.flushCycle)) stage = "STALL";
 
       if (stage) {
         cyclePipeline.push({ instruction: instructions[i], stage });

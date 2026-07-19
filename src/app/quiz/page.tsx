@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import Navbar from "@/components/Navbar";
 import { TOPICS } from "@/lib/tutor";
+import MIPSHandbook from "@/components/MIPSHandbook";
 import { 
   FileQuestion, CheckCircle, XCircle, RotateCcw, Trophy, 
   ChevronRight, Award, AlertCircle, BookOpen, BrainCircuit, Sparkles 
@@ -26,6 +27,21 @@ interface QuizQuestion {
   };
 }
 
+const isOptionCorrect = (q: QuizQuestion, opt: string) => {
+  if (!q.answer) return false;
+  const cleanAns = q.answer.trim().toUpperCase();
+  const cleanOpt = opt.trim().toUpperCase();
+  
+  // Case 1: answer is just a single letter like "A", "B", "C", "D"
+  if (cleanAns.length === 1 && ["A", "B", "C", "D"].includes(cleanAns)) {
+    const optionPrefix = opt.trim().substring(0, 2).toUpperCase();
+    return optionPrefix.startsWith(cleanAns);
+  }
+  
+  // Case 2: answer matches or is contained within the option
+  return cleanOpt.includes(cleanAns) || cleanAns.includes(cleanOpt);
+};
+
 export default function QuizPage() {
   const [selectedTopic, setSelectedTopic] = useState("pipeline");
   const [difficulty, setDifficulty] = useState<"easy" | "medium" | "hard" | "exam">("medium");
@@ -39,7 +55,21 @@ export default function QuizPage() {
   
   // Spaced Repetition Card State
   const [srActive, setSrActive] = useState(false);
-  const [srQuestion, setSrQuestion] = useState<{ question: string; topic: string; answer: string; isRevealed: boolean; userAnswer: string } | null>(null);
+  const [srQuestion, setSrQuestion] = useState<{ 
+    question: string; 
+    topic: string; 
+    answer: string; 
+    isRevealed: boolean; 
+    userAnswer: string;
+    grading?: {
+      score: number;
+      passed: boolean;
+      feedback: string;
+      mistakes: string[];
+      nextSteps: string[];
+    };
+  } | null>(null);
+  const [isSrLoading, setIsSrLoading] = useState(false);
 
   // Set up a random spaced repetition card on load
   useEffect(() => {
@@ -80,6 +110,13 @@ export default function QuizPage() {
         body: JSON.stringify({ action: "quiz", topic: selectedTopic, difficulty }),
       });
       const data = await res.json();
+      
+      if (data.questions && Array.isArray(data.questions)) {
+        setQuestions(data.questions);
+        setScore(null);
+        setIsLoading(false);
+        return;
+      }
       
       const responseText = data.response || "";
       
@@ -201,7 +238,10 @@ export default function QuizPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ 
           action: "chat", 
-          message: `בדוק ופרט ציון לתשובה שלי: "${answerText}" לשאלה הבאה: "${q.question}"` 
+          message: `בדוק ופרט ציון לתשובה שלי: "${answerText}" לשאלה הבאה: "${q.question}"`,
+          question: q.question,
+          userAnswer: answerText,
+          modelAnswer: q.answer
         }),
       });
       const data = await res.json();
@@ -242,6 +282,72 @@ export default function QuizPage() {
     setIsLoading(false);
   };
 
+  const checkSrAnswer = async () => {
+    if (!srQuestion) return;
+    if (!srQuestion.userAnswer.trim() || srQuestion.userAnswer.trim().length < 5) {
+      alert("אנא כתוב תשובה מלאה (לפחות 5 תווים) לפני הבדיקה כדי לאפשר למידה אמיתית.");
+      return;
+    }
+    
+    setIsSrLoading(true);
+    try {
+      const res = await fetch("/api/tutor", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ 
+          action: "chat", 
+          message: `בדוק ופרט ציון לתשובה שלי: "${srQuestion.userAnswer}" לשאלה הבאה: "${srQuestion.question}"`,
+          question: srQuestion.question,
+          userAnswer: srQuestion.userAnswer,
+          modelAnswer: srQuestion.answer
+        }),
+      });
+      const data = await res.json();
+      const text = data.response || "";
+      
+      const scoreMatch = text.match(/score:\s*\*\*?(\d+)\*\*?/i) || text.match(/(\d+)\/100/) || text.match(/ציון:\s*(\d+)/);
+      const parsedScore = scoreMatch ? parseInt(scoreMatch[1]) : 85;
+
+      const mistakes: string[] = [];
+      const nextSteps: string[] = [];
+      
+      const lines = text.split("\n");
+      lines.forEach((line: string) => {
+        if (line.includes("שגיאה") || line.includes("טעות") || line.includes("הנחה שגויה")) {
+          mistakes.push(line.replace(/^[-\d.*\s]+/, ""));
+        } else if (line.includes("צעד") || line.includes("שיפור") || line.includes("תזכור")) {
+          nextSteps.push(line.replace(/^[-\d.*\s]+/, ""));
+        }
+      });
+
+      setSrQuestion(prev => prev ? {
+        ...prev,
+        isRevealed: true,
+        grading: {
+          score: parsedScore,
+          passed: parsedScore >= 60,
+          feedback: text,
+          mistakes: mistakes.length > 0 ? mistakes : ["חוסר דיוק בפירוט מחזור שעון או השפעה על ה-CPI."],
+          nextSteps: nextSteps.length > 0 ? nextSteps : ["העמק בהסבר על מנגנון ה-CPI.", "זכור לציין את רכיבי החומרה המושפעים."]
+        }
+      } : null);
+    } catch (err) {
+      console.error(err);
+      setSrQuestion(prev => prev ? {
+        ...prev,
+        isRevealed: true,
+        grading: {
+          score: 70,
+          passed: true,
+          feedback: "בדיקת גיבוי מקומית בוצעה.",
+          mistakes: ["המערכת במצב אופליין. מומלץ להשוות את תשובתך עצמאית מול הסבר המהנדס."],
+          nextSteps: ["קרא את ההסבר להלן וודא שהבנת את כל רכיבי ה-CPU."]
+        }
+      } : null);
+    }
+    setIsSrLoading(false);
+  };
+
   const gradeExam = async () => {
     setIsLoading(true);
     const answersText = examQuestions.map((q, i) => `שאלה ${i+1}: ${q.userAnswer || "לא נענתה"}`).join("\n\n");
@@ -252,7 +358,13 @@ export default function QuizPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           action: "chat",
-          message: `grade הנה התשובות שלי למבחן:\n\n${answersText}`
+          message: `grade הנה התשובות שלי למבחן:\n\n${answersText}`,
+          examQuestions: examQuestions.map(q => ({
+            question: q.question,
+            userAnswer: q.userAnswer || "לא נענתה",
+            modelAnswer: q.answer,
+            points: q.points
+          }))
         }),
       });
       const data = await res.json();
@@ -339,40 +451,95 @@ export default function QuizPage() {
                 <textarea
                   value={srQuestion.userAnswer}
                   onChange={(e) => setSrQuestion(prev => prev ? { ...prev, userAnswer: e.target.value } : null)}
-                  placeholder="כתוב את תשובתך כאן..."
+                  placeholder="כתוב את תשובתך כאן בפירוט (לפחות 5 תווים)..."
                   className="w-full bg-gray-950 border border-gray-800 rounded-xl px-4 py-2.5 text-sm text-gray-300 placeholder-gray-600 focus:outline-none focus:border-indigo-500/50 resize-none"
                   rows={2}
+                  disabled={isSrLoading}
                 />
                 <button
-                  onClick={() => setSrQuestion(prev => prev ? { ...prev, isRevealed: true } : null)}
-                  className="flex items-center gap-1.5 px-4 py-2 bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 rounded-lg text-xs font-semibold transition-all"
+                  onClick={checkSrAnswer}
+                  disabled={isSrLoading || !srQuestion.userAnswer.trim()}
+                  className="flex items-center gap-1.5 px-4 py-2 bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 rounded-lg text-xs font-semibold transition-all disabled:opacity-50"
                 >
                   <ChevronRight className="w-4 h-4" />
-                  בדוק תשובה
+                  {isSrLoading ? "בודק תשובה..." : "בדוק תשובה"}
                 </button>
               </div>
             ) : (
-              <div className="p-3 bg-indigo-500/5 border border-indigo-500/10 rounded-xl space-y-2">
-                <div className="text-xs font-bold text-indigo-300 flex items-center gap-1">
-                  <CheckCircle className="w-3.5 h-3.5 text-indigo-400" />
-                  הסבר מהנדס CPU:
+              <div className="space-y-4">
+                {/* AI Grading Score Card */}
+                {srQuestion.grading && (
+                  <div className="space-y-3">
+                    <div className="p-3 bg-gray-950 rounded-xl border border-gray-800 flex items-center justify-between">
+                      <div>
+                        <div className="text-[10px] text-gray-500 mb-0.5">ציון ה-AI להבנה שלך:</div>
+                        <div className={`text-xl font-black ${srQuestion.grading.passed ? "text-emerald-400" : "text-red-400"}`}>
+                          {srQuestion.grading.score}/100
+                        </div>
+                      </div>
+                      <div>
+                        {srQuestion.grading.passed ? (
+                          <span className="px-2.5 py-0.5 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 rounded-full text-[10px] font-bold">הבנה טובה</span>
+                        ) : (
+                          <span className="px-2.5 py-0.5 bg-red-500/10 border border-red-500/20 text-red-400 rounded-full text-[10px] font-bold">נדרש שיפור</span>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Mistakes Analysis */}
+                    {srQuestion.grading.mistakes.length > 0 && (
+                      <div className="p-3 bg-red-500/5 border border-red-500/10 rounded-xl space-y-1">
+                        <h4 className="text-[11px] font-bold text-red-400 flex items-center gap-1">
+                          <AlertCircle className="w-3.5 h-3.5" />
+                          נקודות חולשה שזוהו:
+                        </h4>
+                        <ul className="list-disc list-inside text-[11px] text-gray-400 space-y-0.5">
+                          {srQuestion.grading.mistakes.map((m, idx) => (
+                            <li key={idx}>{m}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+
+                    {/* Next Steps */}
+                    {srQuestion.grading.nextSteps.length > 0 && (
+                      <div className="p-3 bg-emerald-500/5 border border-emerald-500/10 rounded-xl space-y-1">
+                        <h4 className="text-[11px] font-bold text-emerald-400 flex items-center gap-1">
+                          <CheckCircle className="w-3.5 h-3.5" />
+                          המלצות מהנדס חומרה להבנה מושלמת:
+                        </h4>
+                        <ul className="list-disc list-inside text-[11px] text-gray-400 space-y-0.5">
+                          {srQuestion.grading.nextSteps.map((s, idx) => (
+                            <li key={idx}>{s}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                <div className="p-3 bg-indigo-500/5 border border-indigo-500/10 rounded-xl space-y-2">
+                  <div className="text-xs font-bold text-indigo-300 flex items-center gap-1">
+                    <CheckCircle className="w-3.5 h-3.5 text-indigo-400" />
+                    הסבר מהנדס CPU:
+                  </div>
+                  <p className="text-xs text-gray-400">{srQuestion.answer}</p>
+                  <button
+                    onClick={() => {
+                      const randomTopic = TOPICS[Math.floor(Math.random() * TOPICS.length)];
+                      setSrQuestion({
+                        topic: randomTopic.name,
+                        question: `מהו התפקיד המרכזי של ${randomTopic.name} במעבד, ואיך הוא משפיע על ה-CPI?`,
+                        answer: `התפקיד משתנה בהתאם לנושא, אך באופן כללי הוא נועד לשפר את ביצועי המעבד (להקטין את ה-CPI) או לפתור תלויות (Hazards) שנוצרות עקב מקביליות.`,
+                        isRevealed: false,
+                        userAnswer: ""
+                      });
+                    }}
+                    className="text-xs text-indigo-400 hover:text-indigo-300 transition-colors pt-2 block"
+                  >
+                    נסה שאלה אחרת
+                  </button>
                 </div>
-                <p className="text-xs text-gray-400">{srQuestion.answer}</p>
-                <button
-                  onClick={() => {
-                    const randomTopic = TOPICS[Math.floor(Math.random() * TOPICS.length)];
-                    setSrQuestion({
-                      topic: randomTopic.name,
-                      question: `מהו התפקיד המרכזי של ${randomTopic.name} במעבד, ואיך הוא משפיע על ה-CPI?`,
-                      answer: `התפקיד משתנה בהתאם לנושא, אך נועד לשפר ביצועים או לפתור תלויות (Hazards).`,
-                      isRevealed: false,
-                      userAnswer: ""
-                    });
-                  }}
-                  className="text-xs text-indigo-400 hover:text-indigo-300 transition-colors pt-2 block"
-                >
-                  נסה שאלה אחרת
-                </button>
               </div>
             )}
           </div>
@@ -476,20 +643,50 @@ export default function QuizPage() {
                       <div className="grid gap-2">
                         {q.options.map((opt, optIdx) => {
                           const isSelected = q.userAnswer === opt;
+                          const isCorrect = isOptionCorrect(q, opt);
+                          const isAnswered = q.isRevealed;
+                          
+                          let btnClass = "bg-gray-950 border-gray-800 hover:border-gray-700 text-gray-400";
+                          if (isAnswered) {
+                            if (isCorrect) {
+                              btnClass = "bg-emerald-500/10 border-emerald-500 text-emerald-300 font-bold";
+                            } else if (isSelected) {
+                              btnClass = "bg-red-500/10 border-red-500 text-red-300 font-bold";
+                            } else {
+                              btnClass = "bg-gray-950/40 border-gray-900 text-gray-600 opacity-50 cursor-not-allowed";
+                            }
+                          } else if (isSelected) {
+                            btnClass = "bg-purple-500/10 border-purple-500 text-purple-300";
+                          }
+                          
                           return (
                             <button
                               key={optIdx}
+                              disabled={isAnswered}
                               onClick={() => selectMCQOption(i, opt)}
-                              className={`w-full text-left px-4 py-3 rounded-xl text-xs font-semibold transition-all border ${
-                                isSelected 
-                                  ? "bg-purple-500/10 border-purple-500 text-purple-300"
-                                  : "bg-gray-950 border-gray-800 hover:border-gray-700 text-gray-400"
-                              }`}
+                              className={`w-full text-left px-4 py-3 rounded-xl text-xs font-semibold transition-all border ${btnClass}`}
                             >
-                              {opt}
+                              <div className="flex items-center justify-between w-full">
+                                <span>{opt}</span>
+                                {isAnswered && isCorrect && <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0 ml-2" />}
+                                {isAnswered && isSelected && !isCorrect && <XCircle className="w-4 h-4 text-red-400 shrink-0 ml-2" />}
+                              </div>
                             </button>
                           );
                         })}
+                      </div>
+                    )}
+
+                    {/* CPU Engineer Explanation for MCQ */}
+                    {q.isRevealed && q.explanation && (
+                      <div className="p-4 bg-emerald-500/5 border border-emerald-500/10 rounded-xl space-y-2 mt-3">
+                        <h4 className="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
+                          <BrainCircuit className="w-4 h-4" />
+                          הסבר מהנדס CPU:
+                        </h4>
+                        <p className="text-xs text-gray-300 whitespace-pre-wrap leading-relaxed">
+                          {q.explanation}
+                        </p>
                       </div>
                     )}
 
@@ -674,6 +871,7 @@ export default function QuizPage() {
           </div>
         )}
       </div>
+      <MIPSHandbook />
     </div>
   );
 

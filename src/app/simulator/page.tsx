@@ -4,6 +4,7 @@ import { useState, useCallback } from "react";
 import Navbar from "@/components/Navbar";
 import { Play, RotateCcw, ChevronRight, ChevronLeft, Zap, AlertTriangle, ArrowRight, Settings } from "lucide-react";
 import { SAMPLE_PROGRAMS } from "@/lib/tutor";
+import MIPSHandbook from "@/components/MIPSHandbook";
 
 interface SimResult {
   instructions: { raw: string; color: string; opcode: string; rd?: string; rs?: string; rt?: string; type: string }[];
@@ -778,6 +779,7 @@ export default function SimulatorPage() {
           </div>
         </div>
       </div>
+      <MIPSHandbook />
     </div>
   );
 }

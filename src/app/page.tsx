@@ -1,6 +1,6 @@
 import Navbar from "@/components/Navbar";
 import Link from "next/link";
-import { MessageSquare, FlaskConical, FileQuestion, BookOpen, Zap, Brain, Target, ChevronRight } from "lucide-react";
+import { MessageSquare, FlaskConical, FileQuestion, BookOpen, Zap, Brain, Target, ChevronRight, Code2 } from "lucide-react";
 
 export default function Home() {
   return (
@@ -72,6 +72,13 @@ export default function Home() {
               color: "blue",
             },
             {
+              icon: Code2,
+              title: "Pseudo → Assembly Trainer",
+              desc: "תרגל תרגום פסאודו-פקודות MIPS לאסמבלי אמיתי — מ-move ו-neg הבסיסיים דרך bgt/blt/bge ועד push/pop, mul, div ותבניות לולאה מורכבות. 4 רמות: מתחיל עד מאסטר.",
+              href: "/pseudo-trainer",
+              color: "orange",
+            },
+            {
               icon: FileQuestion,
               title: "בחנים ומבחנים",
               desc: "בחן את הידע שלך עם בחנים ברמות קושי שונות, או קח מבחן מלא בסגנון האוניברסיטה (הטכניון/MIT) עם מערכת בדיקה מתקדמת המזהה היכן החשיבה שלך נשברה.",
@@ -90,6 +97,7 @@ export default function Home() {
             const colorMap: Record<string, string> = {
               cyan: "from-cyan-500/10 to-cyan-500/5 border-cyan-500/20 text-cyan-400",
               blue: "from-blue-500/10 to-blue-500/5 border-blue-500/20 text-blue-400",
+              orange: "from-orange-500/10 to-orange-500/5 border-orange-500/20 text-orange-400",
               purple: "from-purple-500/10 to-purple-500/5 border-purple-500/20 text-purple-400",
               emerald: "from-emerald-500/10 to-emerald-500/5 border-emerald-500/20 text-emerald-400",
             };
