@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import Navbar from "@/components/Navbar";
+import HazardMasterclass from "@/components/HazardMasterclass";
 import {
   HAZARD_EXERCISES,
   HAZARD_LEVELS,
@@ -57,10 +58,13 @@ function saveProgress(p: HazardProgress) {
   } catch {}
 }
 
+type ViewMode = "masterclass" | "practice";
+
 export default function HazardTrainerPage() {
   const [progress, setProgress] = useState<HazardProgress>({ xp: 0, completedIds: [], levelUnlocked: ["level1"] });
   const [activeLevel, setActiveLevel] = useState<HazardDifficultyLevel>("level1");
   const [exerciseIdx, setExerciseIdx] = useState(0);
+  const [viewMode, setViewMode] = useState<ViewMode>("masterclass"); // default to masterclass
   
   // Interactive state
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
@@ -74,7 +78,12 @@ export default function HazardTrainerPage() {
   const [showTheory, setShowTheory] = useState(true);
 
   useEffect(() => {
-    setProgress(loadProgress());
+    const loaded = loadProgress();
+    setProgress(loaded);
+    // If user has some XP, they can start in practice mode. Otherwise, force masterclass initially.
+    if (loaded.xp > 0) {
+      setViewMode("practice");
+    }
   }, []);
 
   const exercisesForLevel = HAZARD_EXERCISES.filter(e => e.level === activeLevel);
@@ -160,11 +169,33 @@ export default function HazardTrainerPage() {
       {/* Top Bar */}
       <div className="bg-gray-900/60 border-b border-gray-800 sticky top-16 z-40">
         <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-4 flex-wrap">
-          <div className="flex items-center gap-3">
-            <AlertTriangle className="w-5 h-5 text-orange-400" />
-            <span className="font-bold text-gray-200">Pipeline Hazards Master</span>
+          <div className="flex items-center gap-6">
+            <div className="flex items-center gap-3">
+              <AlertTriangle className="w-5 h-5 text-orange-400" />
+              <span className="font-bold text-gray-200">Pipeline Hazards Master</span>
+            </div>
+            
+            <div className="flex items-center bg-gray-950 p-1 rounded-xl border border-gray-800">
+              <button 
+                onClick={() => setViewMode("masterclass")}
+                className={`px-4 py-1.5 rounded-lg text-sm font-bold transition-all flex items-center gap-2 ${
+                  viewMode === "masterclass" ? "bg-amber-500/20 text-amber-400" : "text-gray-500 hover:text-gray-300"
+                }`}
+              >
+                <BookOpen className="w-4 h-4" /> המדריך המלא
+              </button>
+              <button 
+                onClick={() => setViewMode("practice")}
+                className={`px-4 py-1.5 rounded-lg text-sm font-bold transition-all flex items-center gap-2 ${
+                  viewMode === "practice" ? "bg-orange-500/20 text-orange-400" : "text-gray-500 hover:text-gray-300"
+                }`}
+              >
+                <Zap className="w-4 h-4" /> משחקון ותרגול
+              </button>
+            </div>
           </div>
-          <div className="flex items-center gap-4 flex-1 max-w-md">
+          
+          <div className="flex items-center gap-4 flex-1 max-w-md hidden md:flex">
             <div className="flex-1 bg-gray-800 rounded-full h-2.5 overflow-hidden">
               <div
                 className="h-full bg-gradient-to-r from-orange-500 to-amber-500 transition-all duration-700"
@@ -181,9 +212,14 @@ export default function HazardTrainerPage() {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 py-8">
-        {/* Level Selector */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-          {HAZARD_LEVELS.map(level => {
+        
+        {viewMode === "masterclass" ? (
+          <HazardMasterclass onStartPractice={() => setViewMode("practice")} />
+        ) : (
+          <>
+            {/* Level Selector */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+              {HAZARD_LEVELS.map(level => {
             const c = LEVEL_COLOR_MAP[level.id];
             const locked = !progress.levelUnlocked.includes(level.id);
             const levelExs = HAZARD_EXERCISES.filter(e => e.level === level.id);
@@ -359,6 +395,8 @@ export default function HazardTrainerPage() {
               </div>
             </div>
           </div>
+        )}
+        </>
         )}
       </div>
     </div>
