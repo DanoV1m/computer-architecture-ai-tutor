@@ -1,6 +1,6 @@
 import Navbar from "@/components/Navbar";
 import Link from "next/link";
-import { MessageSquare, FlaskConical, FileQuestion, BookOpen, Zap, Brain, Target, ChevronRight, Code2 } from "lucide-react";
+import { MessageSquare, FlaskConical, FileQuestion, BookOpen, Zap, Brain, Target, ChevronRight, Code2, AlertTriangle } from "lucide-react";
 
 export default function Home() {
   return (
@@ -79,6 +79,13 @@ export default function Home() {
               color: "orange",
             },
             {
+              icon: AlertTriangle,
+              title: "Pipeline Hazards Master",
+              desc: "הפוך למאסטר בתלויות (Hazards) של צינור העיבוד. תרגל זיהוי תלויות נתונים, Load-Use, חישוב מתי צריך NOP (Stall), מעקפים (Forwarding) וריקון צינור בגלל קפיצות (Flush).",
+              href: "/hazard-trainer",
+              color: "amber",
+            },
+            {
               icon: FileQuestion,
               title: "בחנים ומבחנים",
               desc: "בחן את הידע שלך עם בחנים ברמות קושי שונות, או קח מבחן מלא בסגנון האוניברסיטה (הטכניון/MIT) עם מערכת בדיקה מתקדמת המזהה היכן החשיבה שלך נשברה.",
@@ -98,6 +105,7 @@ export default function Home() {
               cyan: "from-cyan-500/10 to-cyan-500/5 border-cyan-500/20 text-cyan-400",
               blue: "from-blue-500/10 to-blue-500/5 border-blue-500/20 text-blue-400",
               orange: "from-orange-500/10 to-orange-500/5 border-orange-500/20 text-orange-400",
+              amber: "from-amber-500/10 to-amber-500/5 border-amber-500/20 text-amber-400",
               purple: "from-purple-500/10 to-purple-500/5 border-purple-500/20 text-purple-400",
               emerald: "from-emerald-500/10 to-emerald-500/5 border-emerald-500/20 text-emerald-400",
             };

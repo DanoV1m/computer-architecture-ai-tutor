@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Cpu, MessageSquare, FlaskConical, FileQuestion, BookOpen, Code2 } from "lucide-react";
+import { Cpu, MessageSquare, FlaskConical, FileQuestion, BookOpen, Code2, AlertTriangle } from "lucide-react";
 
 const navItems = [
   { href: "/", label: "בית", icon: Cpu },
   { href: "/tutor", label: "הסבר בינה מלאכותית", icon: MessageSquare },
   { href: "/simulator", label: "סימולטור", icon: FlaskConical },
   { href: "/pseudo-trainer", label: "Pseudo → Assembly", icon: Code2 },
+  { href: "/hazard-trainer", label: "Pipeline Hazards", icon: AlertTriangle },
   { href: "/quiz", label: "בחנים ומבחנים", icon: FileQuestion },
   { href: "/topics", label: "נושאים", icon: BookOpen },
 ];
