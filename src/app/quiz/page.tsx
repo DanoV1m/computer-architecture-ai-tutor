@@ -73,14 +73,17 @@ export default function QuizPage() {
 
   // Set up a random spaced repetition card on load
   useEffect(() => {
-    const randomTopic = TOPICS[Math.floor(Math.random() * TOPICS.length)];
-    setSrQuestion({
-      topic: randomTopic.name,
-      question: `מהו התפקיד המרכזי של ${randomTopic.name} במעבד, ואיך הוא משפיע על ה-CPI?`,
-      answer: `התפקיד משתנה בהתאם לנושא, אך באופן כללי הוא נועד לשפר את ביצועי המעבד (להקטין את ה-CPI) או לפתור תלויות (Hazards) שנוצרות עקב מקביליות.`,
-      isRevealed: false,
-      userAnswer: ""
-    });
+    const timer = window.setTimeout(() => {
+      const randomTopic = TOPICS[Math.floor(Math.random() * TOPICS.length)];
+      setSrQuestion({
+        topic: randomTopic.name,
+        question: `מהו התפקיד המרכזי של ${randomTopic.name} במעבד, ואיך הוא משפיע על ה-CPI?`,
+        answer: `התפקיד משתנה בהתאם לנושא, אך באופן כללי הוא נועד לשפר את ביצועי המעבד (להקטין את ה-CPI) או לפתור תלויות (Hazards) שנוצרות עקב מקביליות.`,
+        isRevealed: false,
+        userAnswer: ""
+      });
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, []);
 
   // Helper to parse MCQ options from text

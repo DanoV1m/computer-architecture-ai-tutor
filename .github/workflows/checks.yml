@@ -1,0 +1,22 @@
+name: TypeScript checks
+on:
+  pull_request:
+  push:
+    branches: ['upgrade/**']
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npx tsc src/lib/pipeline.ts --outDir /tmp/tutor-pipeline --module commonjs --target ES2022 --skipLibCheck
+      - run: node tests/pipeline.test.cjs /tmp/tutor-pipeline/pipeline.js
+      - run: npx tsc src/lib/access.ts --outDir /tmp/tutor-access --module commonjs --target ES2022 --skipLibCheck
+      - run: node tests/access.test.cjs /tmp/tutor-access/access.js

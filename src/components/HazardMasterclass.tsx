@@ -37,7 +37,7 @@ export default function HazardMasterclass({ onStartPractice }: { onStartPractice
           <div className="p-6 rounded-2xl bg-gray-900 border border-gray-800 space-y-4">
             <h3 className="text-xl font-bold text-gray-200">הבעיה: תלות RAW</h3>
             <p className="text-gray-400 leading-relaxed">
-              תלות "קריאה אחרי כתיבה" (Read After Write) מתרחשת כשפקודה אחת מחשבת ערך, והפקודה שמיד אחריה צריכה את הערך הזה.
+              תלות &quot;קריאה אחרי כתיבה&quot; (Read After Write) מתרחשת כשפקודה אחת מחשבת ערך, והפקודה שמיד אחריה צריכה את הערך הזה.
             </p>
             <div className="bg-black p-4 rounded-xl border border-gray-800 font-mono text-sm ltr text-left">
               <span className="text-blue-400">ADD</span> <span className="text-emerald-400">$t0</span>, $t1, $t2 <br/>
@@ -86,7 +86,7 @@ export default function HazardMasterclass({ onStartPractice }: { onStartPractice
               </p>
               <p>
                 אם הפקודה שעוקבת אחריה צריכה את הנתון לחישוב (שלב EX - השלב השלישי), 
-                יש לנו בעיה של "נסיעה בזמן" שאפילו Forwarding לא יכול לפתור — 
+                יש לנו בעיה של &quot;נסיעה בזמן&quot; שאפילו Forwarding לא יכול לפתור — 
                 הנתון פשוט <strong>עדיין לא קיים</strong>!
               </p>
               <div className="p-4 rounded-xl bg-blue-500/10 border border-blue-500/30">

@@ -165,7 +165,11 @@ export default function PseudoTrainerPage() {
 
   // ── Load progress from localStorage ───────────────────────────────────────
   useEffect(() => {
-    setProgress(loadProgress());
+    // Read browser storage after hydration; cancel initialization on unmount.
+    const timer = window.setTimeout(() => {
+      setProgress(loadProgress());
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, []);
 
   // ── Derived ────────────────────────────────────────────────────────────────
@@ -192,9 +196,6 @@ export default function PseudoTrainerPage() {
     setLevelCompleted(false);
   }, []);
 
-  useEffect(() => {
-    resetExerciseState();
-  }, [activeLevel, exerciseIdx, resetExerciseState]);
 
   // ── Answer submission ──────────────────────────────────────────────────────
   const handleSubmit = useCallback(() => {
@@ -237,14 +238,14 @@ export default function PseudoTrainerPage() {
   // ── Navigation ────────────────────────────────────────────────────────────
   const goNext = useCallback(() => {
     if (exerciseIdx < exercises.length - 1) {
-      setExerciseIdx((i) => i + 1);
+      setExerciseIdx((i) => i + 1); resetExerciseState();
     } else {
       setLevelCompleted(true);
     }
   }, [exerciseIdx, exercises.length]);
 
   const goPrev = useCallback(() => {
-    if (exerciseIdx > 0) setExerciseIdx((i) => i - 1);
+    if (exerciseIdx > 0) { setExerciseIdx((i) => i - 1); resetExerciseState(); }
   }, [exerciseIdx]);
 
   // ── Keyboard shortcut ─────────────────────────────────────────────────────
@@ -314,7 +315,7 @@ export default function PseudoTrainerPage() {
                 onClick={() => {
                   if (!locked) {
                     setActiveLevel(level.id);
-                    setExerciseIdx(0);
+                    setExerciseIdx(0); resetExerciseState();
                   }
                 }}
                 className={`relative group p-4 rounded-xl border transition-all text-right ${
@@ -388,7 +389,7 @@ export default function PseudoTrainerPage() {
                   key={l.id}
                   onClick={() => {
                     setActiveLevel(l.id);
-                    setExerciseIdx(0);
+                    setExerciseIdx(0); resetExerciseState();
                     setLevelCompleted(false);
                   }}
                   className={`px-5 py-2 rounded-xl font-bold text-sm border ${LEVEL_COLOR_MAP[l.id].border} ${LEVEL_COLOR_MAP[l.id].text} ${LEVEL_COLOR_MAP[l.id].bg} hover:scale-105 transition-all`}
@@ -398,7 +399,7 @@ export default function PseudoTrainerPage() {
               ))}
               <button
                 onClick={() => {
-                  setExerciseIdx(0);
+                  setExerciseIdx(0); resetExerciseState();
                   setLevelCompleted(false);
                 }}
                 className="px-5 py-2 rounded-xl font-bold text-sm border border-gray-600 text-gray-300 bg-gray-800/50 hover:bg-gray-800 transition-all"
@@ -418,7 +419,7 @@ export default function PseudoTrainerPage() {
                 <button
                   key={ex.id}
                   id={`ex-dot-${ex.id}`}
-                  onClick={() => setExerciseIdx(idx)}
+                  onClick={() => { setExerciseIdx(idx); resetExerciseState(); }}
                   className={`w-2.5 h-2.5 rounded-full transition-all ${
                     idx === exerciseIdx
                       ? `scale-125 ${
@@ -875,7 +876,7 @@ export default function PseudoTrainerPage() {
                   key={l.id}
                   onClick={() => {
                     setActiveLevel(l.id);
-                    setExerciseIdx(0);
+                    setExerciseIdx(0); resetExerciseState();
                   }}
                   className={`px-5 py-2 rounded-xl font-medium text-sm ${LEVEL_COLOR_MAP[l.id].text} border ${LEVEL_COLOR_MAP[l.id].border} bg-gradient-to-br ${LEVEL_COLOR_MAP[l.id].bg} hover:scale-105 transition-all`}
                 >

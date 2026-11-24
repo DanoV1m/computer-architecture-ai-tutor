@@ -769,7 +769,7 @@ export default function SimulatorPage() {
                   הקלד קוד MIPS Assembly ולחץ על &quot;סמלץ ריצה&quot; כדי לראות את שלבי המעבד בפעולה.
                 </p>
                 <div className="mt-6 text-left bg-gray-950 rounded-lg p-4 font-mono text-xs text-green-400">
-                  <p className="text-gray-500 mb-2">// דוגמה: נסה את קוד זה</p>
+                  <p className="text-gray-500 mb-2">{"// דוגמה: נסה את קוד זה"}</p>
                   <p>ADD $t0, $t1, $t2</p>
                   <p>SUB $t3, $t0, $t4</p>
                   <p>ADD $t5, $t3, $t6</p>

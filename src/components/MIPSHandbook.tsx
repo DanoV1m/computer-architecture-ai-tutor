@@ -491,7 +491,7 @@ export default function MIPSHandbook() {
                         </div>
                       </div>
                       <div>
-                        <span className="text-gray-400 font-bold">חוק אמדאהל (Amdahl's Law) לשיפור ביצועים:</span>
+                        <span className="text-gray-400 font-bold">חוק אמדאהל (Amdahl&apos;s Law) לשיפור ביצועים:</span>
                         <div className="bg-gray-950 p-2 rounded font-mono text-cyan-300 text-center my-1.5" dir="ltr">
                           Speedup_overall = 1 / ((1 - F_enhanced) + (F_enhanced / Speedup_enhanced))
                         </div>

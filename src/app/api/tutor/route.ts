@@ -6,7 +6,7 @@ import { GoogleGenerativeAI } from "@google/generative-ai";
 import fs from "fs";
 import path from "path";
 
-const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || process.env.NEXT_PUBLIC_GEMINI_API_KEY;
+const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
 const genAI = apiKey ? new GoogleGenerativeAI(apiKey) : null;
 
 // Helper to load past exams database
@@ -90,25 +90,52 @@ function localGradeAnswer(question: string, userAnswer: string, modelAnswer: str
   return {
     score,
     passed: score >= 60,
-    mistakes: mistakes.length > 0 ? mistakes : ["לא נמצאו שגיאות מהותיות במצב offline."],
+    mistakes: mistakes.length > 0 ? mistakes : ["נמצאו מילות מפתח תואמות בלבד; נכונות הפתרון לא אומתה."],
     nextSteps: nextSteps.length > 0 ? nextSteps : ["תשובתך מקיפה את כל מושגי היסוד הנדרשים!"],
     feedback: `🎓 **דוח בדיקה עצמית (מצב Offline)**\n\nציון הבנה מוערך: **${score}/100**\n\n` +
       `**מושגים שהזכרת בהצלחה:**\n` + 
       matchedKeywords.map(k => `- ${k.name}`).join("\n") + "\n\n" +
-      (missingKeywords.length > 0 ? `**נושאים שמומלץ להוסיף:**\n` + missingKeywords.map(k => `- ${k.name}`).join("\n") : `הקפת את כל מושגי המפתח הנדרשים לשאלה זו!`)
+      (missingKeywords.length > 0 ? `**נושאים שמומלץ להוסיף:**\n` + missingKeywords.map(k => `- ${k.name}`).join("\n") : `נמצאה התאמה למילות המפתח; אין בכך הוכחה לנכונות.`)
   };
 }
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
+    const reader = req.body?.getReader();
+    if (!reader) return NextResponse.json({error:"Missing request body"}, {status:400});
+    const decoder = new TextDecoder();
+    let raw="", bytes=0;
+    try {
+      for (;;) {
+        const {done,value}=await reader.read();
+        if (done) break;
+        bytes += value.byteLength;
+        if (bytes > 100000) {
+          await reader.cancel();
+          return NextResponse.json({error:"Request too large"}, {status:413});
+        }
+        raw += decoder.decode(value,{stream:true});
+      }
+      raw += decoder.decode();
+    } finally { reader.releaseLock(); }
+    let body;
+    try { body = JSON.parse(raw); } catch { return NextResponse.json({ error: "Invalid JSON" }, { status: 400 }); }
+    if (!body || typeof body !== "object" || Array.isArray(body)) return NextResponse.json({ error: "Invalid request" }, { status: 400 });
     const { action, topic, code, difficulty, questionIndex, message, history = [], question, userAnswer, modelAnswer, examQuestions } = body;
 
+    const allowed = ["explain","quiz","reveal-answer","simulate","exam","exam-answers","chat"];
+    if (!allowed.includes(action) || [topic,code,difficulty,message,question,userAnswer,modelAnswer].some(v=>v!==undefined && typeof v!=="string") ||
+        !Array.isArray(history) || history.length>40 || history.some(m=>!m || !["user","assistant"].includes(m.role) || typeof m.content!=="string") ||
+        (typeof code==="string" && code.split("\n").length>150) ||
+        (questionIndex!==undefined && (!Number.isInteger(questionIndex) || questionIndex<0)) ||
+        (examQuestions!==undefined && (!Array.isArray(examQuestions) || examQuestions.length>30 || examQuestions.some(q=>!q || [q.question,q.userAnswer,q.modelAnswer].some(v=>typeof v!=="string") || (q.points!==undefined && (!Number.isFinite(q.points) || q.points<=0 || q.points>100)))))) {
+      return NextResponse.json({error:"Invalid request fields"},{status:400});
+    }
     let response = "";
     const pastExams = getPastExams();
 
     // Context from actual past exams to instruct Gemini
-    const pastExamsContext = pastExams.length > 0
+    const pastExamsContext = process.env.ALLOW_EXTERNAL_EXAM_CONTEXT === 'true' && pastExams.length > 0
       ? `\nHere is a reference dataset of actual past exam questions from this course. Please use these questions, format styles, and MIPS structures to quiz, teach, or evaluate the student:\n${JSON.stringify(pastExams.slice(0, 12))}`
       : "";
 
@@ -154,7 +181,7 @@ Ensure that the JSON is valid and contains no extra text outside the JSON object
             const parsedJson = JSON.parse(responseText);
             return NextResponse.json({ questions: [parsedJson] });
           } catch (jsonErr) {
-            console.error("Failed to parse Gemini quiz JSON:", jsonErr, responseText);
+            console.error("Failed to parse Gemini quiz JSON", jsonErr instanceof Error ? jsonErr.name : 'Error');
             return NextResponse.json({
               questions: [{
                 question: responseText,
@@ -190,13 +217,13 @@ Question: "${question}"
 My Answer: "${userAnswer}"
 Correct Model Answer: "${modelAnswer}"
 
-Analyze my answer against the correct model answer, point out precise mistakes/misconceptions, give an official Technion score out of 100, and outline clear steps to get 100 next time. Speak like a senior lecturer in Hebrew.
+Analyze my answer against the correct model answer, point out precise mistakes/misconceptions, give a provisional educational estimate out of 100, and outline clear steps to get 100 next time. Speak like a senior lecturer in Hebrew.
 The response must contain:
 - A score formatted as: "score: **XX/100**" (where XX is the score)
 - Bullet points starting with "שגיאה" or "טעות" or "הנחה שגויה" for mistakes.
 - Bullet points starting with "צעד" or "שיפור" or "תזכור" for next steps.`;
             } else {
-              prompt = `Please grade my answers to the quiz/exam questions: "${message}". Analyze each statement, find precise mistakes/misconceptions, give an official Technion score out of 100, and give clear steps to get 100 next time. Speak like a senior lecturer in Hebrew.`;
+              prompt = `Please grade my answers to the quiz/exam questions: "${message}". Analyze each statement, find precise mistakes/misconceptions, give a provisional educational estimate out of 100, and give clear steps to get 100 next time. Speak like a senior lecturer in Hebrew.`;
             }
           }
 
@@ -204,7 +231,7 @@ The response must contain:
           return NextResponse.json({ response: res.response.text() });
         }
       } catch (geminiError) {
-        console.error("Gemini invocation failed, falling back to local database:", geminiError);
+        console.error("Gemini invocation failed; using offline fallback", geminiError instanceof Error ? geminiError.name : 'Error');
       }
     }
 
@@ -385,7 +412,7 @@ The response must contain:
 
             const finalScore = Math.round((earnedPoints / totalPoints) * 100);
             
-            response = `🎓 **Pipeline Master AI — Technion Grading Report (Offline Fallback)**\n\n`;
+            response = `🎓 **Pipeline Master AI — Unofficial Practice Feedback (Offline Fallback)**\n\n`;
             response += `### 📊 Score: **${finalScore}/100**\n\n`;
             response += `#### 🔍 Detailed Analysis:\n`;
             response += details.join("\n") + "\n\n";
@@ -400,8 +427,8 @@ The response must contain:
             response += `\n**צעדים לשיפור:**\n`;
             grade.nextSteps.forEach(s => response += `- ${s}\n`);
           } else {
-            response = `🎓 **Pipeline Master AI — Technion Grading Report (Offline Fallback)**\n\n`;
-            response += `### 📊 Score: **80/100**\n\n`;
+            response = `🎓 **Pipeline Master AI — Unofficial Practice Feedback (Offline Fallback)**\n\n`;
+            response += `### 📊 Score: unavailable (no reference answer)\n\n`;
             response += `#### 🔍 Detailed Analysis:\n`;
             response += `1. **בדיקת הבנה**: תשובתך התקבלה, אך המערכת פועלת כעת במצב אופליין ללא חיבור ל-AI.\n`;
             response += `2. **המלצה**: אנא השווה את פתרונך באופן עצמאי לפתרון המודל המופיע במערכת.\n`;
