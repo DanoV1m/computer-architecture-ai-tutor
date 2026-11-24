@@ -1,0 +1,11 @@
+const assert=require("node:assert/strict");
+const {authorizeTutor}=require(process.argv[2]);
+const password="synthetic-test-password";
+const header="Basic "+Buffer.from("student:"+password).toString("base64");
+assert.equal(authorizeTutor(null,undefined,undefined,true),503);
+assert.equal(authorizeTutor(null,undefined,undefined,false),200);
+assert.equal(authorizeTutor(null,"student",password,true),401);
+assert.equal(authorizeTutor(header,"student",password,true),200);
+assert.equal(authorizeTutor(header,"other",password,true),401);
+assert.equal(authorizeTutor(header,"student","short",true),503);
+console.log("Six private access checks passed");

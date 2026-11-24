@@ -18,3 +18,5 @@ jobs:
       - run: npm run lint
       - run: npx tsc src/lib/pipeline.ts --outDir /tmp/tutor-pipeline --module commonjs --target ES2022 --skipLibCheck
       - run: node tests/pipeline.test.cjs /tmp/tutor-pipeline/pipeline.js
+      - run: npx tsc src/lib/access.ts --outDir /tmp/tutor-access --module commonjs --target ES2022 --skipLibCheck
+      - run: node tests/access.test.cjs /tmp/tutor-access/access.js
