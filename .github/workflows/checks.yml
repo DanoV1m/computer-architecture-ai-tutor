@@ -16,3 +16,5 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run lint
+      - run: npx tsc src/lib/pipeline.ts --outDir /tmp/tutor-pipeline --module commonjs --target ES2022 --skipLibCheck
+      - run: node tests/pipeline.test.cjs /tmp/tutor-pipeline/pipeline.js

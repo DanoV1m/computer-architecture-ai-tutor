@@ -76,7 +76,11 @@ const INSTRUCTION_COLORS = [
 const STAGE_ORDER: PipelineStage[] = ["IF", "ID", "EX", "MEM", "WB"];
 
 function parseRegister(s: string): string {
-  return s.replace("$", "").trim();
+  const register = s.replace("$", "").trim().toUpperCase();
+  const aliases = ["ZERO","AT","V0","V1","A0","A1","A2","A3","T0","T1","T2","T3","T4","T5","T6","T7","S0","S1","S2","S3","S4","S5","S6","S7","T8","T9","K0","K1","GP","SP","FP","RA"];
+  if (/^\d+$/.test(register) && Number(register) < aliases.length) return aliases[Number(register)];
+  if (register === "S8") return "FP";
+  return register;
 }
 
 export function parseInstruction(line: string, idx: number): Instruction | null {
@@ -213,8 +217,8 @@ function getDestRegister(instr: Instruction): string | null {
   if (!instr) return null;
   if (instr.opcode === "JAL") return "RA";
   if (instr.opcode === "SW" || instr.opcode === "BEQ" || instr.opcode === "BNE" || instr.opcode === "JR") return null;
-  if (instr.type === "R") return instr.rd || null;
-  if (instr.type === "I" && (instr.opcode === "LW" || instr.opcode === "ADDI" || instr.opcode === "ANDI" || instr.opcode === "ORI" || instr.opcode === "SLTI")) return instr.rt || null;
+  if (instr.type === "R") return instr.rd && instr.rd !== "ZERO" ? instr.rd : null;
+  if (instr.type === "I" && (instr.opcode === "LW" || instr.opcode === "ADDI" || instr.opcode === "ANDI" || instr.opcode === "ORI" || instr.opcode === "SLTI")) return instr.rt && instr.rt !== "ZERO" ? instr.rt : null;
   return null;
 }
 
@@ -293,103 +297,38 @@ export function simulatePipeline(
     const sources = getSourceRegisters(instr);
     const destReg = getDestRegister(instr);
 
-    // Look at previous instructions that are still in pipeline
-    for (let j = Math.max(0, i - 3); j < i; j++) {
-      const prevInstr = instructions[j];
-      const prevDest = getDestRegister(prevInstr);
-      if (!prevDest) continue;
-
-      const prevStages = instrStageStart.get(j);
-      if (!prevStages) continue;
-
-      // Check RAW hazard: current instruction reads a register that prev instruction writes
-      for (const src of sources) {
-        if (src === "0" || src === "ZERO") continue;
-        if (src === prevDest) {
-          // Distance in instructions
-          const distance = i - j;
-
-          if (distance === 1) {
-            // Immediately following instruction
-            if (prevInstr.opcode === "LW") {
-              // Load-use hazard: even with forwarding, need 1 stall cycle
-              if (enableForwarding) {
-                stallCycles = Math.max(stallCycles, 1);
-                hazards.push({
-                  type: "RAW",
-                  sourceInstruction: j,
-                  destInstruction: i,
-                  register: src,
-                  cycleDetected: idStart,
-                  resolution: "STALL",
-                  description: `Load-Use Hazard: ${prevInstr.raw} writes ${prevDest} in MEM, but ${instr.raw} needs it in EX. Even with forwarding, 1 stall cycle needed.`,
-                });
-              } else {
-                stallCycles = Math.max(stallCycles, 2);
-                hazards.push({
-                  type: "RAW",
-                  sourceInstruction: j,
-                  destInstruction: i,
-                  register: src,
-                  cycleDetected: idStart,
-                  resolution: "STALL",
-                  description: `RAW Hazard: ${prevInstr.raw} writes ${prevDest} in WB, but ${instr.raw} needs it in EX. Without forwarding, 2 stall cycles needed.`,
-                });
-              }
-            } else {
-              // Non-load RAW with distance 1
-              if (enableForwarding) {
-                // Can forward from EX/MEM
-                forwardingCount++;
-                hazards.push({
-                  type: "RAW",
-                  sourceInstruction: j,
-                  destInstruction: i,
-                  register: src,
-                  cycleDetected: idStart,
-                  resolution: "FORWARD_EX_MEM",
-                  description: `RAW Hazard resolved by forwarding: ${prevInstr.raw} → ${instr.raw} via EX/MEM pipeline register for $${src}`,
-                });
-              } else {
-                stallCycles = Math.max(stallCycles, 2);
-                hazards.push({
-                  type: "RAW",
-                  sourceInstruction: j,
-                  destInstruction: i,
-                  register: src,
-                  cycleDetected: idStart,
-                  resolution: "STALL",
-                  description: `RAW Hazard: ${prevInstr.raw} writes ${prevDest} in WB, ${instr.raw} needs it in EX. 2 stall cycles needed without forwarding.`,
-                });
-              }
-            }
-          } else if (distance === 2) {
-            if (enableForwarding) {
-              // Can forward from MEM/WB
-              forwardingCount++;
-              hazards.push({
-                type: "RAW",
-                sourceInstruction: j,
-                destInstruction: i,
-                register: src,
-                cycleDetected: idStart,
-                resolution: "FORWARD_MEM_WB",
-                description: `RAW Hazard resolved by forwarding: ${prevInstr.raw} → ${instr.raw} via MEM/WB pipeline register for $${src}`,
-              });
-            } else {
-              stallCycles = Math.max(stallCycles, 1);
-              hazards.push({
-                type: "RAW",
-                sourceInstruction: j,
-                destInstruction: i,
-                register: src,
-                cycleDetected: idStart,
-                resolution: "STALL",
-                description: `RAW Hazard: ${prevInstr.raw} writes ${prevDest}, ${instr.raw} needs it. 1 stall cycle without forwarding.`,
-              });
-            }
-          }
-          // distance >= 3: no hazard, data available
+    // Use actual scheduled stages of the nearest non-flushed producer.
+    // Model assumes split instruction/data memory and WB write before ID read.
+    const dependencies: {src: string; index: number; stages: {IF:number;ID:number;EX:number;MEM:number;WB:number}; required: number}[] = [];
+    if (!flushedInstructions.has(i)) {
+      for (const src of new Set(sources)) {
+        if (src === "ZERO") continue;
+        for (let j=i-1; j>=0; j--) {
+          const prev = instrStageStart.get(j);
+          if (!prev || !prev.WB || getDestRegister(instructions[j]) !== src) continue;
+          const isLoad = instructions[j].opcode === "LW";
+          // Branches resolved in ID conservatively wait until WB.
+          const needsId = !branchInEx && ["BEQ","BNE","JR"].includes(instr.opcode);
+          const required = !enableForwarding || needsId ? prev.WB-idStart
+            : (isLoad ? prev.MEM : prev.EX)+1-exStart;
+          stallCycles = Math.max(stallCycles, required, 0);
+          dependencies.push({src,index:j,stages:prev,required});
+          break;
+        }
+      }
+      for (const dep of dependencies) {
+        const actualEX = exStart + stallCycles;
+        const actualIDRead = idStart + stallCycles;
+        if (dep.required > 0) {
+          hazards.push({type:"RAW",sourceInstruction:dep.index,destInstruction:i,register:dep.src,
+            cycleDetected:idStart,resolution:"STALL",description:`RAW dependency on $${dep.src}: wait for producer availability.`});
+        }
+        if (enableForwarding && actualIDRead < dep.stages.WB && actualEX <= dep.stages.WB &&
+            !(!branchInEx && ["BEQ","BNE","JR"].includes(instr.opcode))) {
+          const resolution = actualEX === dep.stages.EX+1 ? "FORWARD_EX_MEM" : "FORWARD_MEM_WB";
+          forwardingCount++;
+          hazards.push({type:"RAW",sourceInstruction:dep.index,destInstruction:i,register:dep.src,
+            cycleDetected:actualEX,resolution,description:`Forward $${dep.src} to EX.`});
         }
       }
     }
@@ -404,7 +343,7 @@ export function simulatePipeline(
     }
 
     // Branch handling
-    if (instr.opcode === "BEQ" || instr.opcode === "BNE" || instr.opcode === "J" || instr.opcode === "JR" || instr.opcode === "JAL") {
+    if (!flushedInstructions.has(i) && (instr.opcode === "BEQ" || instr.opcode === "BNE" || instr.opcode === "J" || instr.opcode === "JR" || instr.opcode === "JAL")) {
       if (i < instructions.length - 1) {
         // Next instruction was already fetched
         if (branchInEx) {
@@ -479,7 +418,7 @@ export function simulatePipeline(
       if (pipelineDiagram[i] && c < pipelineDiagram[i].length) continue;
     }
 
-    nextIFCycle = idStart + 1; // next instruction can start IF when current starts ID
+    nextIFCycle = exStart - 1; // one issue per cycle; freeze younger fetch during stalls
   }
 
   // Build total cycles
