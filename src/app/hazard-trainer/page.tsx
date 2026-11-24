@@ -78,12 +78,16 @@ export default function HazardTrainerPage() {
   const [showTheory, setShowTheory] = useState(true);
 
   useEffect(() => {
-    const loaded = loadProgress();
-    setProgress(loaded);
-    // If user has some XP, they can start in practice mode. Otherwise, force masterclass initially.
-    if (loaded.xp > 0) {
-      setViewMode("practice");
-    }
+    // Read browser storage after hydration; cancel initialization on unmount.
+    const timer = window.setTimeout(() => {
+      const loaded = loadProgress();
+      setProgress(loaded);
+      // If user has some XP, they can start in practice mode. Otherwise, force masterclass initially.
+      if (loaded.xp > 0) {
+        setViewMode("practice");
+      }
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, []);
 
   const exercisesForLevel = HAZARD_EXERCISES.filter(e => e.level === activeLevel);
@@ -109,9 +113,6 @@ export default function HazardTrainerPage() {
     setLevelCompleted(false);
   }, []);
 
-  useEffect(() => {
-    resetExerciseState();
-  }, [activeLevel, exerciseIdx, resetExerciseState]);
 
   const handleSubmit = useCallback(() => {
     if (!currentExercise) return;
@@ -156,7 +157,7 @@ export default function HazardTrainerPage() {
 
   const goNext = useCallback(() => {
     if (exerciseIdx < exercisesForLevel.length - 1) {
-      setExerciseIdx(i => i + 1);
+      setExerciseIdx(i => i + 1); resetExerciseState();
     } else {
       setLevelCompleted(true);
     }
@@ -229,7 +230,7 @@ export default function HazardTrainerPage() {
             return (
               <button
                 key={level.id}
-                onClick={() => { if (!locked) { setActiveLevel(level.id); setExerciseIdx(0); } }}
+                onClick={() => { if (!locked) { setActiveLevel(level.id); setExerciseIdx(0); resetExerciseState(); } }}
                 className={`relative group p-4 rounded-xl border transition-all text-right ${
                   locked ? "opacity-40 cursor-not-allowed border-gray-700 bg-gray-900/30"
                   : isActive ? `border-2 ${c.border} bg-gradient-to-br ${c.bg} shadow-lg ${c.glow}`
