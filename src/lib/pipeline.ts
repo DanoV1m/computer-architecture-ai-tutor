@@ -80,17 +80,18 @@ function parseRegister(s: string): string {
   const aliases = ["ZERO","AT","V0","V1","A0","A1","A2","A3","T0","T1","T2","T3","T4","T5","T6","T7","S0","S1","S2","S3","S4","S5","S6","S7","T8","T9","K0","K1","GP","SP","FP","RA"];
   if (/^\d+$/.test(register) && Number(register) < aliases.length) return aliases[Number(register)];
   if (register === "S8") return "FP";
+  if (!aliases.includes(register)) throw new Error(`Unknown register: ${register}`);
   return register;
 }
 
 export function parseInstruction(line: string, idx: number): Instruction | null {
-  const trimmed = line.trim().toUpperCase();
+  const trimmed = line.split("#", 1)[0].trim().toUpperCase();
   if (!trimmed || trimmed.startsWith("#") || trimmed.startsWith(".")) return null;
 
   const color = INSTRUCTION_COLORS[idx % INSTRUCTION_COLORS.length];
 
   // R-type: ADD, SUB, AND, OR, SLT, SLL, SRL
-  const rMatch = trimmed.match(/^(ADD|SUB|AND|OR|SLT|SLL|SRL)\s+\$(\w+)\s*,\s*\$(\w+)\s*,\s*\$(\w+)/i);
+  const rMatch = trimmed.match(/^(ADD|SUB|AND|OR|SLT)\s+\$(\w+)\s*,\s*\$(\w+)\s*,\s*\$(\w+)$/i);
   if (rMatch) {
     return {
       type: "R",
@@ -104,7 +105,7 @@ export function parseInstruction(line: string, idx: number): Instruction | null 
   }
 
   // R-type shift: SLL, SRL with immediate
-  const rShiftMatch = trimmed.match(/^(SLL|SRL)\s+\$(\w+)\s*,\s*\$(\w+)\s*,\s*(\d+)/i);
+  const rShiftMatch = trimmed.match(/^(SLL|SRL)\s+\$(\w+)\s*,\s*\$(\w+)\s*,\s*(\d+)$/i);
   if (rShiftMatch) {
     return {
       type: "R",
@@ -118,7 +119,7 @@ export function parseInstruction(line: string, idx: number): Instruction | null 
   }
 
   // I-type: ADDI, ANDI, ORI, SLTI
-  const iAluMatch = trimmed.match(/^(ADDI|ANDI|ORI|SLTI)\s+\$(\w+)\s*,\s*\$(\w+)\s*,\s*(-?\d+)/i);
+  const iAluMatch = trimmed.match(/^(ADDI|ANDI|ORI|SLTI)\s+\$(\w+)\s*,\s*\$(\w+)\s*,\s*(-?\d+)$/i);
   if (iAluMatch) {
     return {
       type: "I",
@@ -132,7 +133,7 @@ export function parseInstruction(line: string, idx: number): Instruction | null 
   }
 
   // I-type: LW
-  const lwMatch = trimmed.match(/^(LW)\s+\$(\w+)\s*,\s*(-?\d+)\s*\(\$(\w+)\)/i);
+  const lwMatch = trimmed.match(/^(LW)\s+\$(\w+)\s*,\s*(-?\d+)\s*\(\$(\w+)\)$/i);
   if (lwMatch) {
     return {
       type: "I",
@@ -146,7 +147,7 @@ export function parseInstruction(line: string, idx: number): Instruction | null 
   }
 
   // I-type: SW
-  const swMatch = trimmed.match(/^(SW)\s+\$(\w+)\s*,\s*(-?\d+)\s*\(\$(\w+)\)/i);
+  const swMatch = trimmed.match(/^(SW)\s+\$(\w+)\s*,\s*(-?\d+)\s*\(\$(\w+)\)$/i);
   if (swMatch) {
     return {
       type: "I",
@@ -160,7 +161,7 @@ export function parseInstruction(line: string, idx: number): Instruction | null 
   }
 
   // I-type: BEQ, BNE
-  const branchMatch = trimmed.match(/^(BEQ|BNE)\s+\$(\w+)\s*,\s*\$(\w+)\s*,\s*(\w+)/i);
+  const branchMatch = trimmed.match(/^(BEQ|BNE)\s+\$(\w+)\s*,\s*\$(\w+)\s*,\s*(\w+)$/i);
   if (branchMatch) {
     return {
       type: "I",
@@ -174,7 +175,7 @@ export function parseInstruction(line: string, idx: number): Instruction | null 
   }
 
   // J-type: J
-  const jMatch = trimmed.match(/^(J|JAL)\s+(\w+)/i);
+  const jMatch = trimmed.match(/^(J|JAL)\s+(\w+)$/i);
   if (jMatch) {
     return {
       type: "J",
@@ -186,7 +187,7 @@ export function parseInstruction(line: string, idx: number): Instruction | null 
   }
 
   // JR
-  const jrMatch = trimmed.match(/^JR\s+\$(\w+)/i);
+  const jrMatch = trimmed.match(/^JR\s+\$(\w+)$/i);
   if (jrMatch) {
     return {
       type: "R",
@@ -205,8 +206,12 @@ export function parseProgram(code: string): Instruction[] {
   const lines = code.split("\n");
   for (const [index, raw] of lines.entries()) {
     const line = raw.split("#", 1)[0].trim();
-    if (!line || line.startsWith(".") || /^[A-Za-z_][\w]*:$/.test(line)) continue;
-    const instr = parseInstruction(line, instructions.length);
+    if (!line || line.startsWith(".")) continue;
+    const instruction = line.replace(/^[A-Za-z_][\w]*:\s*/, "");
+    if (!instruction) continue;
+    let instr: Instruction | null;
+    try { instr = parseInstruction(instruction, instructions.length); }
+    catch (error) { throw new Error(`Line ${index + 1}: ${error instanceof Error ? error.message : String(error)}`); }
     if (!instr) throw new Error(`Unsupported instruction on line ${index + 1}: ${line}`);
     instructions.push(instr);
   }
