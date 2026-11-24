@@ -197,15 +197,14 @@ export function parseInstruction(line: string, idx: number): Instruction | null 
 }
 
 export function parseProgram(code: string): Instruction[] {
-  const lines = code.split("\n");
   const instructions: Instruction[] = [];
-  let idx = 0;
-  for (const line of lines) {
-    const instr = parseInstruction(line, idx);
-    if (instr) {
-      instructions.push(instr);
-      idx++;
-    }
+  const lines = code.split("\n");
+  for (const [index, raw] of lines.entries()) {
+    const line = raw.split("#", 1)[0].trim();
+    if (!line || line.startsWith(".") || /^[A-Za-z_][\w]*:$/.test(line)) continue;
+    const instr = parseInstruction(line, instructions.length);
+    if (!instr) throw new Error(`Unsupported instruction on line ${index + 1}: ${line}`);
+    instructions.push(instr);
   }
   return instructions;
 }
