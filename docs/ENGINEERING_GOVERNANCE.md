@@ -32,3 +32,6 @@ The OSV review flagged the existing npm lockfile. The read-only push-only candid
 
 ### Second remediation candidate
 First candidate passed application regression checks and reduced OSV matches from 57 to 5, but was not committed. The second candidate also pins PostCSS 8.5.23 and narrowly overrides the legacy esbuild dependency of @esbuild-kit/core-utils to 0.25.12 (already used in the resolved dependency graph). The override crosses a pre-1.0 version boundary; validate actual esbuild transform and Drizzle CLI help in addition to application checks. No database migrations or live database calls. Do not accept the candidate without reviewing remaining advisories, package and lockfile bytes, and compatibility evidence.
+
+### Third remediation candidate
+The second candidate resolved all PostCSS advisory matches, but npm retained the legacy esbuild lock entry and the smoke test attempted to resolve a non-exported package metadata path. Rebuild the lock using npm from the updated manifest rather than reusing stale lock resolution; verify all resulting package changes and registry URLs. Resolve the public module entry and use createRequire to test the actual esbuild dependency. No tracked dependency changes until the candidate passes and the generated blobs are verified.
