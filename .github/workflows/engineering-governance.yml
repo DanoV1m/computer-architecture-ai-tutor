@@ -58,6 +58,9 @@ jobs:
           fi
           npm install --package-lock-only --ignore-scripts --no-audit --save-exact next@16.4.6
           npm install --package-lock-only --ignore-scripts --no-audit --save-dev --save-exact eslint-config-next@16.4.6
+          npm install --package-lock-only --ignore-scripts --no-audit --save-dev --save-exact postcss@8.5.23
+          node -e 'const fs=require("node:fs"); const p=JSON.parse(fs.readFileSync("package.json","utf8")); p.overrides={...p.overrides,"@esbuild-kit/core-utils":{esbuild:"0.25.12"}}; fs.writeFileSync("package.json",JSON.stringify(p,null,2)+"\n")'
+          npm install --package-lock-only --ignore-scripts --no-audit
           fix_status=0
           npm audit fix --package-lock-only --ignore-scripts --no-fund || fix_status=$?
           echo "NPM_AUDIT_FIX_STATUS: $fix_status"
@@ -76,5 +79,7 @@ jobs:
           node tests/pipeline.test.cjs /tmp/tutor-pipeline/pipeline.js
           npx --no-install tsc src/lib/access.ts --outDir /tmp/tutor-access --module commonjs --target ES2022 --skipLibCheck
           node tests/access.test.cjs /tmp/tutor-access/access.js
+          npx --no-install drizzle-kit --help
+          node -e 'const assert=require("node:assert/strict"); const path=require("node:path"); const core=path.dirname(require.resolve("@esbuild-kit/core-utils/package.json")); const esbuild=require(require.resolve("esbuild",{paths:[core]})); assert.equal(esbuild.version,"0.25.12"); assert.ok(esbuild.transformSync("const answer: number = 42",{loader:"ts"}).code.includes("42")); console.log("ESBUILD_COMPATIBILITY: PASS")'
           echo 'CANDIDATE_TESTS: PASS'
           exit "$dep_status"

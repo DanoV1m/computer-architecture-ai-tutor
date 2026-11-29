@@ -29,3 +29,6 @@ The separate dependency-review job submits only exact public npm/PyPI package co
 
 ## AI Tutor dependency remediation candidate
 The OSV review flagged the existing npm lockfile. The read-only push-only candidate job tests Next.js 16.4.6 and matching eslint-config-next, uses npm's lockfile-only resolver and non-force audit fix, rejects non-public resolved URLs, and runs typecheck/lint/pipeline/access checks with lifecycle scripts disabled. Generated package metadata is logged only inside this private repository for review and byte-verified handoff. It does not commit, publish, deploy, or suppress the failing OSV gate. A candidate is not approved until its actual advisory and regression results are reviewed.
+
+### Second remediation candidate
+First candidate passed application regression checks and reduced OSV matches from 57 to 5, but was not committed. The second candidate also pins PostCSS 8.5.23 and narrowly overrides the legacy esbuild dependency of @esbuild-kit/core-utils to 0.25.12 (already used in the resolved dependency graph). The override crosses a pre-1.0 version boundary; validate actual esbuild transform and Drizzle CLI help in addition to application checks. No database migrations or live database calls. Do not accept the candidate without reviewing remaining advisories, package and lockfile bytes, and compatibility evidence.
