@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "heading": "## Computer Architecture AI Tutor guidance",
+  "required_paths": [
+    ".agents/AGENTS.md",
+    "package.json",
+    "src/lib/pipeline.ts",
+    "src/lib/access.ts",
+    "docs/VALIDATION.md",
+    ".github/workflows/checks.yml"
+  ]
+}
