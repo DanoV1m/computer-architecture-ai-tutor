@@ -34,3 +34,47 @@ jobs:
           persist-credentials: false
       - name: Public dependency advisory query (OSV)
         run: python3 .governance/dependency_review.py
+  dependency-remediation-candidate:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Generate and test dependency candidate without publishing
+        env:
+          npm_config_registry: https://registry.npmjs.org/
+          npm_config_ignore_scripts: 'true'
+          npm_config_fund: 'false'
+        run: |
+          set -euo pipefail
+          if [ "$(node -p "require('./package.json').dependencies.next")" != "16.2.6" ]; then
+            echo 'CANDIDATE: already migrated or unexpected input; skip'
+            exit 0
+          fi
+          npm install --package-lock-only --ignore-scripts --no-audit --save-exact next@16.4.6
+          npm install --package-lock-only --ignore-scripts --no-audit --save-dev --save-exact eslint-config-next@16.4.6
+          fix_status=0
+          npm audit fix --package-lock-only --ignore-scripts --no-fund || fix_status=$?
+          echo "NPM_AUDIT_FIX_STATUS: $fix_status"
+          node -e 'const p=require("./package-lock.json"); for (const [k,v] of Object.entries(p.packages)) if(k && v.resolved && !v.resolved.startsWith("https://registry.npmjs.org/")) process.exit(1)'
+          for f in package.json package-lock.json; do
+            echo "CANDIDATE_BLOB_SHA $f $(git hash-object "$f")"
+            base64 -w 3000 "$f" | sed "s|^|CANDIDATE_B64 $f |"
+          done
+          dep_status=0
+          python3 .governance/dependency_review.py || dep_status=$?
+          echo "CANDIDATE_OSV_STATUS: $dep_status"
+          npm ci --ignore-scripts --no-audit
+          npm run typecheck
+          npm run lint
+          npx --no-install tsc src/lib/pipeline.ts --outDir /tmp/tutor-pipeline --module commonjs --target ES2022 --skipLibCheck
+          node tests/pipeline.test.cjs /tmp/tutor-pipeline/pipeline.js
+          npx --no-install tsc src/lib/access.ts --outDir /tmp/tutor-access --module commonjs --target ES2022 --skipLibCheck
+          node tests/access.test.cjs /tmp/tutor-access/access.js
+          echo 'CANDIDATE_TESTS: PASS'
+          exit "$dep_status"
