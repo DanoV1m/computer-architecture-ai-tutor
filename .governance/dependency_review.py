@@ -8,6 +8,19 @@ ROOT = Path(__file__).resolve().parents[1]
 NAME = re.compile(r"^(?:@[A-Za-z0-9_.-]+/)?[A-Za-z0-9_.-]+$")
 VERSION = re.compile(r"^[0-9][A-Za-z0-9.+!_-]{0,100}$")
 
+def public_bundle(path, item, packages):
+    if not isinstance(item, dict) or item.get("inBundle") is not True or item.get("link") or item.get("resolved"):
+        return False
+    parent, sep, name = path.rpartition("/node_modules/")
+    if not sep or not NAME.fullmatch(name):
+        return False
+    owner = packages.get(parent, {})
+    return (isinstance(owner, dict)
+            and str(owner.get("resolved", "")).startswith("https://registry.npmjs.org/")
+            and str(owner.get("integrity", "")).startswith("sha512-")
+            and isinstance(owner.get("bundleDependencies"), list)
+            and name in owner["bundleDependencies"])
+
 def inventory():
     coords, gaps = set(), []
     def add(ecosystem, name, version):
@@ -32,7 +45,7 @@ def inventory():
         for path, item in data["packages"].items():
             if not path:
                 continue
-            if not isinstance(item, dict) or not str(item.get("resolved", "")).startswith("https://registry.npmjs.org/"):
+            if not isinstance(item, dict) or not (str(item.get("resolved", "")).startswith("https://registry.npmjs.org/") or public_bundle(path, item, data["packages"])):
                 gaps.append("non-public or unresolved npm lock entry")
                 continue
             add("npm", item.get("name", path.rsplit("node_modules/", 1)[-1]), item.get("version"))

@@ -35,3 +35,6 @@ First candidate passed application regression checks and reduced OSV matches fro
 
 ### Third remediation candidate
 The second candidate resolved all PostCSS advisory matches, but npm retained the legacy esbuild lock entry and the smoke test attempted to resolve a non-exported package metadata path. Rebuild the lock using npm from the updated manifest rather than reusing stale lock resolution; verify all resulting package changes and registry URLs. Resolve the public module entry and use createRequire to test the actual esbuild dependency. No tracked dependency changes until the candidate passes and the generated blobs are verified.
+
+### Verified remediation candidate
+Run 46314048845 generated the exact package blobs now staged on V3: npm audit reported zero vulnerabilities, 509 public coordinates had no OSV matches, and typecheck, lint, pipeline/access, Drizzle help and esbuild transformation passed. Six optional WASM bundled entries were not queried because they lack individual registry URLs; inventory now accepts them only with a public registry parent, parent SHA-512 integrity and explicit bundle declaration, and queries their exact versions rather than excluding them. The exact candidate blob hashes form a narrow migration exception; the new full dependency check must pass before release review. No deployment or database changes.

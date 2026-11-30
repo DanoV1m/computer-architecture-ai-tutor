@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 import governance as g
+import dependency_review as dep
 
 class GovernanceTests(unittest.TestCase):
     def setUp(self):
@@ -119,6 +120,18 @@ class GovernanceTests(unittest.TestCase):
     def test_pin_wrong_sha(self):
         self.write(".github/workflows/ci.yml", "steps:\n  - uses: actions/checkout@" + "a" * 40 + "\n")
         self.assertIn("protected-baseline-change", self.rules(self.check()))
+    def test_bundled_dependency_requires_public_owner(self):
+        parent = "node_modules/owner"
+        path = parent + "/node_modules/@scope/child"
+        entry = {"inBundle": True, "version": "1.2.3"}
+        owner = {"resolved": "https://registry.npmjs.org/owner/-/owner-1.0.0.tgz",
+                 "integrity": "sha512-example", "bundleDependencies": ["@scope/child"]}
+        self.assertTrue(dep.public_bundle(path, entry, {parent: owner}))
+        self.assertFalse(dep.public_bundle(path, entry, {}))
+        self.assertFalse(dep.public_bundle(path, {**entry, "link": True}, {parent: owner}))
+        self.assertFalse(dep.public_bundle(path, entry, {parent: {**owner, "bundleDependencies": []}}))
+        self.assertFalse(dep.public_bundle(path, entry, {parent: {**owner, "integrity": ""}}))
+        self.assertFalse(dep.public_bundle(path, entry, {parent: {**owner, "resolved": "file:local"}}))
     def test_action_pin(self):
         self.assertTrue(g.pinned_action("actions/checkout@" + "a" * 40))
         self.assertFalse(g.pinned_action("actions/checkout@v4"))
