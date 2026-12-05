@@ -18,7 +18,7 @@
 [![Quick Start](https://img.shields.io/badge/Quick_Start-1E293B?style=for-the-badge)](#local-development)
 [![Pipeline Model](https://img.shields.io/badge/Pipeline_Model-1E293B?style=for-the-badge)](#architecture--pipeline-model)
 [![Verification](https://img.shields.io/badge/Verification-1E293B?style=for-the-badge)](#verification--testing)
-[![Security](https://img.shields.io/badge/Security-1E293B?style=for-the-badge)](SECURITY.md)
+[![Security](https://img.shields.io/badge/Security-1E293B?style=for-the-badge)](docs/SECURITY.md)
 
 </div>
 
@@ -102,13 +102,10 @@ computer-architecture-ai-tutor/
 │   ├── lib/                 # pipeline.ts, knowledge.ts, tutor.ts, access.ts, exercises
 │   └── proxy.ts             # Production Basic Auth boundary
 ├── tests/                   # pipeline.test.cjs & access.test.cjs regression suites
-├── docs/                    # VALIDATION.md & dark-mode SVG architecture diagrams
+├── docs/                    # VALIDATION, SECURITY, CONTRIBUTING, CHANGELOG & SVGs
 ├── resources/               # Optional local past-exam reference PDFs (excluded from AI by default)
 ├── .github/workflows/       # CI pipeline (typecheck, lint, pipeline & access tests)
 ├── next.config.ts           # Hardened HTTP security headers
-├── SECURITY.md              # Security controls & exam-context opt-in policy
-├── CONTRIBUTING.md          # Developer setup & test guidelines
-├── CHANGELOG.md             # Release history
 └── LICENSE                  # MIT License (application code)
 ```
 

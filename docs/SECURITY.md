@@ -2,7 +2,7 @@
 
 ## Scope
 
-The application source code in this repository is licensed under the [MIT License](LICENSE). Course exam PDFs and external study materials remain the property of their respective authors and are excluded from AI prompts by default (`ALLOW_EXTERNAL_EXAM_CONTEXT=false`).
+The application source code in this repository is licensed under the [MIT License](../LICENSE). Course exam PDFs and external study materials remain the property of their respective authors and are excluded from AI prompts by default (`ALLOW_EXTERNAL_EXAM_CONTEXT=false`).
 
 ## Security Controls
 
