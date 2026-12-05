@@ -103,6 +103,7 @@ computer-architecture-ai-tutor/
 │   └── proxy.ts             # Production Basic Auth boundary
 ├── tests/                   # pipeline.test.cjs & access.test.cjs regression suites
 ├── docs/                    # VALIDATION.md & dark-mode SVG architecture diagrams
+├── resources/               # Optional local past-exam reference PDFs (excluded from AI by default)
 ├── .github/workflows/       # CI pipeline (typecheck, lint, pipeline & access tests)
 ├── next.config.ts           # Hardened HTTP security headers
 ├── SECURITY.md              # Security controls & exam-context opt-in policy
