@@ -1,10 +1,13 @@
 name: TypeScript checks
+
 on:
-  pull_request:
   push:
-    branches: ['upgrade/**']
+    branches: [main, 'upgrade/**']
+  pull_request:
+
 permissions:
   contents: read
+
 jobs:
   checks:
     runs-on: ubuntu-latest
